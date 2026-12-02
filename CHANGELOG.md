@@ -2,11 +2,17 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
-## [0.2.2] - Unreleased
+## [0.2.2] - 2026-12-02
 
 ### Fixed
 
 - Menus opened near the bottom of the window, such as the options of the last notes in the sidebar, were cut off by the window's edge. They now open upwards when they don't fit below.
+- Updated the SQLite library built into the desktop app, because its previous version had a security vulnerability (CVE-2026-119375).
+- Updated the `url` library in the desktop app and the relay, because its previous version could overflow the stack on nested `blob:` URLs.
+
+### Changed
+
+- The desktop app now uses Tauri 2.13 and GTK 0.19.
 
 ## [0.2.1] - 2026-11-05
 
