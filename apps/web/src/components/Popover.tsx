@@ -1,4 +1,4 @@
-import { onCleanup, onMount, type JSX } from 'solid-js';
+import { createSignal, onCleanup, onMount, type JSX } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { tokens } from './sidebar/styles.js';
 
@@ -23,14 +23,33 @@ export interface PopoverProps {
 const MARGIN = 8;
 
 /**
+ * Top edge of a panel opened below `y`: where it fits, it starts at `y`; where it would run past
+ * the bottom of the window, it opens upwards with its bottom edge at `y`, the way native menus do
+ * near the bottom of the screen. Either way it stays at least `MARGIN` inside the window.
+ */
+export function panelTop(y: number, height: number, viewportHeight: number): number {
+  const top = y + height + MARGIN > viewportHeight ? y - height : y;
+  return Math.max(MARGIN, Math.min(top, viewportHeight - height - MARGIN));
+}
+
+/**
  * Floating panel that closes on Escape or a click outside it. It renders in a Portal on <body>
  * with fixed positioning: inside the sidebar, WebKit composites the scrolling list on its own
  * layer and paints it over the panel regardless of z-index.
  */
 export function Popover(props: PopoverProps): JSX.Element {
   let panel!: HTMLDivElement;
+  // Measured, because the content can grow while open ("Move to…" lists its destinations).
+  const [height, setHeight] = createSignal(0);
 
   onMount(() => {
+    setHeight(panel.offsetHeight);
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => setHeight(panel.offsetHeight));
+      observer.observe(panel);
+      onCleanup(() => observer.disconnect());
+    }
+
     const onPointerDown = (event: MouseEvent): void => {
       if (!panel.contains(event.target as Node)) props.onClose();
     };
@@ -58,7 +77,7 @@ export function Popover(props: PopoverProps): JSX.Element {
           left: `${left()}px`,
           ...(props.placement === 'above'
             ? { bottom: `${Math.max(MARGIN, window.innerHeight - props.at.y)}px` }
-            : { top: `${Math.max(MARGIN, props.at.y)}px` }),
+            : { top: `${panelTop(props.at.y, height(), window.innerHeight)}px` }),
           width: `${props.width}px`,
           'box-sizing': 'border-box',
           'max-height': `calc(100vh - ${2 * MARGIN}px)`,
