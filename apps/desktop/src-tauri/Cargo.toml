@@ -7,20 +7,20 @@ license.workspace = true
 publish = false
 
 [build-dependencies]
-tauri-build = { version = "2.7.2", features = [] }
+tauri-build = { version = "2.8.0", features = [] }
 
 [dependencies]
 base64 = "0.23.1"
 getrandom = "0.4.3"
 keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "form"] }
-rusqlite = { version = "0.40.2", features = ["bundled"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.11.1"
-tauri = { version = "2.12.3", features = [] }
+tauri = { version = "2.13.0", features = [] }
 tauri-plugin-opener = "2.7.1"
-tauri-plugin-dialog = "2.7.3"
+tauri-plugin-dialog = "2.9.0"
 tauri-plugin-process = "2.4.0"
 # AppImage updates only: no `zip` (Windows and compressed AppImages), and the same TLS as the app.
 tauri-plugin-updater = { version = "2.14.0", default-features = false, features = ["native-tls"] }
@@ -29,7 +29,7 @@ tokio = { version = "1.53.3", features = ["net", "io-util", "time"] }
 
 # Rounds the GTK window decoration to match the app's own corners (window_frame.rs).
 [target.'cfg(target_os = "linux")'.dependencies]
-gtk = "0.18.2"
+gtk = "0.19.0"
 
 [dev-dependencies]
 tokio = { version = "1.53.3", features = ["macros", "rt-multi-thread", "net", "io-util", "time"] }
