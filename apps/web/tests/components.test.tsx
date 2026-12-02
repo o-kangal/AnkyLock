@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { NoteId } from '@ankylock/core';
 import { Sidebar, TabBar, VirtualList } from '../src/index.js';
+import { panelTop, Popover } from '../src/components/Popover.jsx';
 import { setup } from './helpers.js';
 
 let dispose: (() => void) | undefined;
@@ -38,6 +39,34 @@ describe('VirtualList', () => {
     const rendered = root.querySelectorAll('[role="listitem"]');
     expect(rendered.length).toBe(12); // 10 visible + 2 overscan below
     expect(rendered[0]?.textContent).toBe('row 0');
+  });
+});
+
+describe('Popover', () => {
+  it('opens below the anchor where it fits and upwards where it would leave the window', () => {
+    expect(panelTop(100, 200, 800)).toBe(100);
+    // A row near the bottom: the panel's bottom edge sits at the anchor instead.
+    expect(panelTop(700, 200, 800)).toBe(500);
+    // Too tall for either side: it stays inside the window.
+    expect(panelTop(150, 700, 800)).toBe(8);
+    expect(panelTop(-20, 100, 800)).toBe(8);
+  });
+
+  it('places a menu opened at the bottom of the window above the pointer', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 200 });
+    try {
+      const y = window.innerHeight - 20;
+      mount(() => (
+        <Popover role="menu" at={{ x: 10, y }} width={200} onClose={() => undefined}>
+          <button type="button">Rename</button>
+        </Popover>
+      ));
+      const panel = document.querySelector<HTMLElement>('[role="menu"]');
+      expect(panel?.style.top).toBe(`${y - 200}px`);
+    } finally {
+      if (descriptor) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', descriptor);
+    }
   });
 });
 

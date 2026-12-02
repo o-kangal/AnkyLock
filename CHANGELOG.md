@@ -2,6 +2,12 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
+## [0.2.2] - Unreleased
+
+### Fixed
+
+- Menus opened near the bottom of the window, such as the options of the last notes in the sidebar, were cut off by the window's edge. They now open upwards when they don't fit below.
+
 ## [0.2.1] - 2026-11-05
 
 ### Fixed
