@@ -1,4 +1,4 @@
-import { err, ok, validateFolderMove, type CategoryId, type FolderId, type FolderLink, type NoteId, type Result } from '@ankylock/core';
+import { err, isLiveSystemView, ok, SYSTEM_UNCATEGORIZED, validateFolderMove, type CategoryId, type FolderId, type FolderLink, type NoteId, type Result } from '@ankylock/core';
 import type { JSX } from 'solid-js';
 import type { WorkspaceStore } from '../stores/workspaceStore.js';
 import { errorText } from '../i18n/index.js';
@@ -79,7 +79,7 @@ export function createDragDropManager(store: WorkspaceStore, onError: (message: 
     if (target.kind !== 'root') return target;
     const { selection } = store.state;
     if (selection.kind === 'folder') return { kind: 'folder', id: selection.id };
-    if (selection.kind === 'system' && selection.id !== 'system_all') return null;
+    if (selection.kind === 'system' && !isLiveSystemView(selection.id)) return null;
     return target;
   }
 
@@ -117,6 +117,8 @@ export function createDragDropManager(store: WorkspaceStore, onError: (message: 
     } else if (store.state.selection.kind === 'category') {
       // Keep the note visible in the category being viewed.
       categoryId = store.state.selection.id;
+    } else if (store.state.selection.id === SYSTEM_UNCATEGORIZED) {
+      categoryId = null;
     }
     if (note.folderId === folderId && note.categoryId === categoryId && !note.isEphemeral) return ok(undefined);
     return store.moveNote(item.id, folderId, categoryId);

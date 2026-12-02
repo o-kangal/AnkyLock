@@ -52,7 +52,7 @@ Always run these commands from the repository root:
 ## Architectural Invariants & Data Rules
 
 1. **Entity State Machine & Hierarchy:**
-   - System categories (`system_all`, `system_archive`, `system_trash`) are immutable singletons. NEVER delete, rename, or reparent them.
+   - System categories (`system_all`, `system_uncategorized`, `system_archive`, `system_trash`) are immutable singletons. NEVER delete, rename, or reparent them.
    - Folders can nest up to **3 levels deep**. Never allow circular parenting (`parent_id` cycle detection is mandatory before write).
    - Scratchpads (`Untitled-N`) spawn with `is_ephemeral = 1`. They must persist to local storage instantly without prompt dialogs.
 2. **Soft-Delete Lifecycle:**

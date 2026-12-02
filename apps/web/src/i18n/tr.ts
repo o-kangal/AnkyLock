@@ -206,6 +206,7 @@ export const tr: Messages = {
   'settings.themeThisDevice': 'Tema (bu cihaz)',
   'settings.wipeMenu': 'Tüm Google Drive verilerini sil…',
   'sidebar.allNotes': 'Tüm Notlar',
+  'sidebar.uncategorized': 'Kategorisiz',
   'sidebar.archive': 'Arşiv',
   'sidebar.categories': 'Kategoriler',
   'sidebar.folders': 'Klasörler',

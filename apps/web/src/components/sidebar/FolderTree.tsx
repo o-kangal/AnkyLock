@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, Match, Show, Switch, type JSX } from 'solid-js';
-import type { FolderId } from '@ankylock/core';
+import { isLiveSystemView, type FolderId } from '@ankylock/core';
 import type { DragDropManager } from '../../dnd/dragDropManager.js';
 import { createSortPreference } from '../../preferences/devicePreferences.js';
 import type { WorkspaceStore } from '../../stores/workspaceStore.js';
@@ -50,7 +50,7 @@ export function FolderTree(props: FolderTreeProps): JSX.Element {
 
   const canCreate = (): boolean => {
     const { selection } = props.store.state;
-    return selection.kind !== 'system' || selection.id === 'system_all';
+    return selection.kind !== 'system' || isLiveSystemView(selection.id);
   };
 
   return (

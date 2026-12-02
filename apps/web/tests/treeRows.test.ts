@@ -73,6 +73,14 @@ describe('buildTreeRows', () => {
     ]);
   });
 
+  it('shows what belongs to no category in Uncategorized: root folders with their subtrees and loose notes', () => {
+    const s = state({ kind: 'system', id: 'system_uncategorized' });
+    expect(ids(buildTreeRows(s, new Set()))).toEqual(['F:a', 'N:loose']);
+    // A subfolder follows its root folder, whatever its own category.
+    s.folders = [...s.folders, folder('c', 'a', 'work')];
+    expect(ids(buildTreeRows(s, new Set(['a', 'b'] as FolderId[])))).toEqual(['F:a', 'F:b', 'N:in-b', 'F:c', 'N:in-a', 'N:loose']);
+  });
+
   it('lists archived and trashed notes flat', () => {
     expect(ids(buildTreeRows(state({ kind: 'system', id: 'system_archive' }), new Set()))).toEqual(['N:archived']);
     expect(ids(buildTreeRows(state({ kind: 'system', id: 'system_trash' }), new Set()))).toEqual(['N:trashed']);

@@ -1,4 +1,4 @@
-import type { FolderId } from '@ankylock/core';
+import { SYSTEM_ARCHIVE, SYSTEM_TRASH, SYSTEM_UNCATEGORIZED, type CategoryId, type FolderId } from '@ankylock/core';
 import type { FolderView, NoteView, WorkspaceState } from '../../stores/workspaceStore.js';
 import { compareNames } from '../../i18n/index.js';
 
@@ -41,8 +41,8 @@ type Item = Pick<FolderView, 'isArchived' | 'deletedAt'>;
 /** Which folders and notes a view shows: Trash shows trashed items, Archive archived ones, the rest live ones. */
 function visibilityFor(state: WorkspaceState): (item: Item) => boolean {
   const { selection } = state;
-  if (selection.kind === 'system' && selection.id === 'system_trash') return (i) => i.deletedAt !== null;
-  if (selection.kind === 'system' && selection.id === 'system_archive') return (i) => i.deletedAt === null && i.isArchived;
+  if (selection.kind === 'system' && selection.id === SYSTEM_TRASH) return (i) => i.deletedAt !== null;
+  if (selection.kind === 'system' && selection.id === SYSTEM_ARCHIVE) return (i) => i.deletedAt === null && i.isArchived;
   return (i) => i.deletedAt === null && !i.isArchived;
 }
 
@@ -51,7 +51,7 @@ function visibilityFor(state: WorkspaceState): (item: Item) => boolean {
  * visible folders whose parent is not visible in this view (so an archived or trashed folder
  * shows with its subtree in Archive or Trash), followed by visible notes outside visible folders.
  * - All Notes / Archive / Trash: everything visible in that view.
- * - A custom category: its roots and loose notes only.
+ * - A custom category: its roots and loose notes only; Uncategorized: those without a category.
  * - A folder: that folder's subtree.
  */
 export function buildTreeRows(state: WorkspaceState, expanded: ReadonlySet<FolderId>, order: SortOrder = DEFAULT_SORT): TreeRow[] {
@@ -92,9 +92,10 @@ export function buildTreeRows(state: WorkspaceState, expanded: ReadonlySet<Folde
     return rows;
   }
 
-  const categoryId = selection.kind === 'category' ? selection.id : null;
-  const inCategory = (item: { categoryId: FolderView['categoryId'] }): boolean =>
-    categoryId === null || item.categoryId === categoryId;
+  // The category a view keeps to (null: none), or undefined where any category shows.
+  const only: CategoryId | null | undefined =
+    selection.kind === 'category' ? selection.id : selection.id === SYSTEM_UNCATEGORIZED ? null : undefined;
+  const inCategory = (item: { categoryId: FolderView['categoryId'] }): boolean => only === undefined || item.categoryId === only;
   const roots = folders.filter((f) => (f.parentId === null || !visibleIds.has(f.parentId)) && inCategory(f));
   for (const folder of roots.sort(folderSort)) addFolder(folder, 0);
   const loose = notes.filter((n) => (n.folderId === null || !visibleIds.has(n.folderId)) && inCategory(n));

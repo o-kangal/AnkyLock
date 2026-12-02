@@ -1,13 +1,20 @@
 export const SYSTEM_ALL = 'system_all';
 export const SYSTEM_ARCHIVE = 'system_archive';
 export const SYSTEM_TRASH = 'system_trash';
+/** What belongs to no category: root folders (with their subtrees) and loose notes without one. */
+export const SYSTEM_UNCATEGORIZED = 'system_uncategorized';
 
-export const SYSTEM_CATEGORY_IDS = [SYSTEM_ALL, SYSTEM_ARCHIVE, SYSTEM_TRASH] as const;
+export const SYSTEM_CATEGORY_IDS = [SYSTEM_ALL, SYSTEM_UNCATEGORIZED, SYSTEM_ARCHIVE, SYSTEM_TRASH] as const;
 export type SystemCategoryId = (typeof SYSTEM_CATEGORY_IDS)[number];
 
-/** System categories are views (all notes, archived, trashed), not containers: nothing is assigned to them. */
+/** System categories are views (all, uncategorized, archived, trashed), not containers: nothing is assigned to them. */
 export function isSystemCategoryId(id: string): id is SystemCategoryId {
   return (SYSTEM_CATEGORY_IDS as readonly string[]).includes(id);
+}
+
+/** All Notes and Uncategorized show live items, so new folders and moved items can land there; Archive and Trash can't. */
+export function isLiveSystemView(id: SystemCategoryId): boolean {
+  return id === SYSTEM_ALL || id === SYSTEM_UNCATEGORIZED;
 }
 
 export const DEFAULT_RETENTION_DAYS = 28;

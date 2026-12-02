@@ -205,6 +205,7 @@ export const en = {
   'settings.themeThisDevice': 'Theme (this device)',
   'settings.wipeMenu': 'Delete all Google Drive data…',
   'sidebar.allNotes': 'All Notes',
+  'sidebar.uncategorized': 'Uncategorized',
   'sidebar.archive': 'Archive',
   'sidebar.categories': 'Categories',
   'sidebar.folders': 'Folders',

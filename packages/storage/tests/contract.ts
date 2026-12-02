@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Bytes, CategoryId, Ciphertext, EpochMs, FolderId, NoteContent, NoteId, SealedBytes } from '@ankylock/core';
+import { SYSTEM_CATEGORY_IDS } from '@ankylock/core';
 import type { IStorageEngine, VaultImport } from '../src/index.js';
 
 const cat = (s: string): CategoryId => s as CategoryId;
@@ -63,7 +64,7 @@ export function storageContract(label: string, makeEngine: () => IStorageEngine)
       });
 
       it('rejects system categories and missing ones', async () => {
-        for (const id of ['system_all', 'system_archive', 'system_trash'].map(cat)) {
+        for (const id of SYSTEM_CATEGORY_IDS.map(cat)) {
           await expectCode(engine.createCategory(id, name('eA==')), 'ERR_SYSTEM_CATEGORY_IMMUTABLE');
           await expectCode(engine.renameCategory(id, name('eA==')), 'ERR_SYSTEM_CATEGORY_IMMUTABLE');
           await expectCode(engine.deleteCategory(id), 'ERR_SYSTEM_CATEGORY_IMMUTABLE');
