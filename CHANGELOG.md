@@ -2,10 +2,12 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
-## [0.2.3] - Unreleased
+## [0.2.3] - 2026-12-02
 
 ### Added
 
+- An "Uncategorized" view under All Notes lists the folders and notes that belong to no category.
+- The sidebar filters the current view by note and folder names (the magnifier in the tree header, or Ctrl+Shift+F on the desktop and Alt+Shift+F on the web). Matching notes show inside their folders, opened for the filter; note contents are never searched.
 - The AppImage carries its version and update information, so AppImage managers such as Gear Lever show the version and can check for and download updates. A `.zsync` file is published with each release for this, which lets them download only the parts that changed.
 
 ## [0.2.2] - 2026-12-02

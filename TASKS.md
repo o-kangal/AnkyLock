@@ -1026,6 +1026,50 @@ pnpm -r run build && cargo test --workspace && pnpm --filter @ankylock/desktop t
 
 ---
 
+### Task 14a: "Uncategorized" System View
+- **Status:** ✅ Completed (2026-12-02)
+- **Type:** Domain/Frontend
+- **Read-Only Context Files:** `SPEC.md` (BR-HIER-01, BR-HIER-04), `packages/core/src/constants.ts`, `apps/web/src/components/sidebar/treeRows.ts`, `apps/desktop/src-tauri/src/commands/mod.rs`
+- **Target Files (Create/Modify):**
+  - `SPEC.md` (BR-HIER-01), `AGENTS.md` (system categories invariant)
+  - `packages/core/src/constants.ts` (+ tests)
+  - `apps/desktop/src-tauri/src/commands/mod.rs` and the category/folder/note command tests
+  - `apps/web/src/components/sidebar/{CategoryList.tsx,treeRows.ts}`, `apps/web/src/stores/workspaceStore.ts`
+  - `apps/web/src/i18n/{en,tr}.ts`
+  - `apps/web/tests/treeRows.test.ts`
+- **Step-by-Step Instructions:**
+  1. Add a fourth system category, `system_uncategorized` ("Uncategorized", "Kategorisiz"), listed after All Notes. Like the others it is an immutable view, not a container: nothing can be assigned to it, renamed, deleted or reparented (BR-HIER-01), in TypeScript and in the Rust commands alike.
+  2. The view lists what belongs to no category, the same way a custom category lists its own items: live, unarchived root folders with no category (with their subtrees) and loose notes with no category. No schema change and no migration.
+  3. Update SPEC BR-HIER-01 and the AGENTS.md invariant to name the fourth view.
+  4. Test the view's rows (root folders and their subtrees, loose notes, archived and trashed items left out) and that assigning `system_uncategorized` is refused in core and in Rust.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run test && cargo test --workspace
+```
+
+### Task 14b: Filter the Sidebar by Name
+- **Status:** ✅ Completed (2026-12-02)
+- **Type:** Frontend/UI
+- **Read-Only Context Files:** `apps/web/src/components/sidebar/{FolderTree.tsx,treeRows.ts}`, `apps/web/src/keyboard/shortcuts.ts`, `apps/web/src/components/sidebar/SortMenu.tsx`
+- **Target Files (Create/Modify):**
+  - `apps/web/src/components/sidebar/{FolderTree.tsx,treeRows.ts}` and a filter field component
+  - `apps/web/src/keyboard/shortcuts.ts`, the shortcut guide
+  - `apps/web/src/i18n/{en,tr}.ts`
+  - `apps/web/tests/treeRows.test.ts`, `apps/web/tests/shortcuts.test.ts`, a component test
+- **Step-by-Step Instructions:**
+  1. A search button in the tree header (next to sort) and a shortcut (desktop Mod+Shift+F, web Alt+Shift+F) open a filter field above the tree; Escape or the close button clears and closes it.
+  2. It filters the current view (selected system category, custom category or folder) by note and folder names as the user types: case-insensitive in the UI language, matching anywhere in the name. Names only, never note bodies.
+  3. A matching note shows with its ancestor folders, which are shown expanded while filtering even if they were collapsed; a matching folder shows with its ancestors, its own contents following its expanded state. Leaving the filter restores the previous expanded state. Sort order and virtual scrolling stay as they are.
+  4. Titles are decrypted lazily as rows render; while filtering, load every title in the view first (as sorting by name already does). Note bodies are never loaded.
+  5. An empty result says so. Narrow screens get the button with a 40 px touch target.
+  6. Test the row filtering (ancestors, forced expansion, folders, case and Turkish letters, empty result), the shortcut, and the field (typing, Escape).
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test
+```
+
+---
+
 ## Later (Not Planned Yet)
 
 - **Hosted relay** on `relay.ankylock.com` if traffic grows: containerized stateless relay (small non-root image, `/healthz`), configured through the environment, over `wss://` with TLS.
@@ -1096,4 +1140,6 @@ Task 1 (Workspace & Config)
                                                            ├──► Task 13e (Landing Site)
                                                            │       └──► Task 13f (Cloudflare Hosting)
                                                            └──► Task 13g (GitHub Releases for Linux)
+                                                                   └──► Task 14a (Uncategorized View, 0.2.3)
+                                                                           └──► Task 14b (Sidebar Name Filter, 0.2.3)
 ``` 

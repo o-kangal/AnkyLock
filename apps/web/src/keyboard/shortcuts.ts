@@ -1,7 +1,14 @@
 /** Where the app runs; decides which keys the workspace shortcuts use. */
 export type Platform = 'desktop' | 'web';
 
-export type WorkspaceCommand = 'new-tab' | 'close-tab' | 'next-tab' | 'previous-tab' | 'toggle-wrap' | 'shortcut-guide';
+export type WorkspaceCommand =
+  | 'new-tab'
+  | 'close-tab'
+  | 'next-tab'
+  | 'previous-tab'
+  | 'toggle-wrap'
+  | 'filter-tree'
+  | 'shortcut-guide';
 
 type Keys = Pick<KeyboardEvent, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'key' | 'code'>;
 
@@ -23,6 +30,9 @@ export function workspaceCommand(event: Keys, platform: Platform): WorkspaceComm
         return 'close-tab';
       case 'tab':
         return event.shiftKey ? 'previous-tab' : 'next-tab';
+      // Mod+F alone is the editor's find.
+      case 'f':
+        return event.shiftKey ? 'filter-tree' : null;
       default:
         return null;
     }
@@ -37,6 +47,8 @@ export function workspaceCommand(event: Keys, platform: Platform): WorkspaceComm
       return 'next-tab';
     case 'BracketLeft':
       return 'previous-tab';
+    case 'KeyF':
+      return event.shiftKey ? 'filter-tree' : null;
     default:
       return null;
   }
@@ -50,6 +62,7 @@ const KEYS: Record<Platform, Record<WorkspaceCommand, string>> = {
     'next-tab': 'Ctrl+Tab',
     'previous-tab': 'Ctrl+Shift+Tab',
     'toggle-wrap': 'Alt+Z',
+    'filter-tree': 'Mod+Shift+F',
     'shortcut-guide': 'F1',
   },
   web: {
@@ -58,6 +71,7 @@ const KEYS: Record<Platform, Record<WorkspaceCommand, string>> = {
     'next-tab': 'Alt+]',
     'previous-tab': 'Alt+[',
     'toggle-wrap': 'Alt+Z',
+    'filter-tree': 'Alt+Shift+F',
     'shortcut-guide': 'F1',
   },
 };

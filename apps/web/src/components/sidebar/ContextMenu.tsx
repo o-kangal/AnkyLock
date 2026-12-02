@@ -1,5 +1,5 @@
 import { createSignal, For, Show, type JSX } from 'solid-js';
-import { ok, type CategoryId, type FolderId, type NoteId, type Result } from '@ankylock/core';
+import { isLiveSystemView, ok, type CategoryId, type FolderId, type NoteId, type Result } from '@ankylock/core';
 import { canDrop, type DragItem, type DropTarget } from '../../dnd/dragDropManager.js';
 import type { ExportScope } from '../../export/exportPlan.js';
 import { useExport } from '../../export/saveFile.js';
@@ -104,7 +104,7 @@ export function menuActions(
     const { selection } = state;
     if (selection.kind === 'folder') return [newFolder((name) => store.createFolder(name, selection.id, null))];
     if (selection.kind === 'category') return [newFolder((name) => store.createFolder(name, null, selection.id))];
-    return selection.id === 'system_all' ? [newFolder((name) => store.createFolder(name, null, null))] : [];
+    return isLiveSystemView(selection.id) ? [newFolder((name) => store.createFolder(name, null, null))] : [];
   }
   if (item.kind === 'category') {
     const category = state.categories.find((c) => c.id === item.id);

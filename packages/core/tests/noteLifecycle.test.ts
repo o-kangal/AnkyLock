@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MS_PER_DAY,
-  SYSTEM_ALL,
+  SYSTEM_CATEGORY_IDS,
   type CategoryId,
   TRASHED_READ_ONLY_MESSAGE,
   deriveNoteState,
@@ -83,11 +83,11 @@ describe('transitionNote: allowed transitions', () => {
     expect(note).toMatchObject({ folderId: FOLDER_ID, categoryId: null, updatedAt: now });
   });
 
-  it('ASSIGN_HIERARCHY rejects system categories, which are views', () => {
+  it.each(SYSTEM_CATEGORY_IDS)('ASSIGN_HIERARCHY rejects the system category %s, which is a view', (id) => {
     const result = transitionNote(ephemeral, {
       type: 'ASSIGN_HIERARCHY',
       folderId: null,
-      categoryId: SYSTEM_ALL as string as CategoryId,
+      categoryId: id as string as CategoryId,
       now: T0,
     });
     expect(result.ok).toBe(false);

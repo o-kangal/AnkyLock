@@ -391,7 +391,7 @@ mod tests {
     fn move_rejects_system_categories() {
         let mut conn = test_conn();
         create_note(&mut conn, "n1", T).unwrap();
-        for id in ["system_all", "system_archive", "system_trash"] {
+        for id in crate::commands::SYSTEM_CATEGORY_IDS {
             assert_eq!(code(move_note(&mut conn, "n1", None, Some(id), T)), "ERR_SYSTEM_CATEGORY_IMMUTABLE");
         }
     }

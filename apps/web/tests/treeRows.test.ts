@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { CategoryId, EpochMs, FolderId, NoteId } from '@ankylock/core';
-import { buildTreeRows, type SortKey, type TreeRow } from '../src/components/sidebar/treeRows.js';
+import { afterEach } from 'vitest';
+import { buildTreeRows, DEFAULT_SORT, type SortKey, type TreeRow } from '../src/components/sidebar/treeRows.js';
+import { chooseLocale, resetLocaleForTests } from '../src/i18n/index.js';
 import type { FolderView, NoteView, Selection, WorkspaceState } from '../src/index.js';
 
 const folder = (
@@ -73,6 +75,14 @@ describe('buildTreeRows', () => {
     ]);
   });
 
+  it('shows what belongs to no category in Uncategorized: root folders with their subtrees and loose notes', () => {
+    const s = state({ kind: 'system', id: 'system_uncategorized' });
+    expect(ids(buildTreeRows(s, new Set()))).toEqual(['F:a', 'N:loose']);
+    // A subfolder follows its root folder, whatever its own category.
+    s.folders = [...s.folders, folder('c', 'a', 'work')];
+    expect(ids(buildTreeRows(s, new Set(['a', 'b'] as FolderId[])))).toEqual(['F:a', 'F:b', 'N:in-b', 'F:c', 'N:in-a', 'N:loose']);
+  });
+
   it('lists archived and trashed notes flat', () => {
     expect(ids(buildTreeRows(state({ kind: 'system', id: 'system_archive' }), new Set()))).toEqual(['N:archived']);
     expect(ids(buildTreeRows(state({ kind: 'system', id: 'system_trash' }), new Set()))).toEqual(['N:trashed']);
@@ -94,6 +104,72 @@ describe('buildTreeRows', () => {
 
     s.selection = { kind: 'system', id: 'system_trash' };
     expect(ids(buildTreeRows(s, new Set()))).toEqual(['F:bin']);
+  });
+
+  describe('name filter', () => {
+    afterEach(() => resetLocaleForTests(null));
+
+    function named(selection: Selection = all): WorkspaceState {
+      const s = state(selection);
+      s.folders = [
+        folder('a', null, null, { name: 'Projects' }),
+        folder('b', 'a', null, { name: 'Clients' }),
+        folder('w', null, 'work', { name: 'İşler' }),
+      ];
+      const notes = [
+        note('n1', 'b', { title: 'Invoice' }),
+        note('n2', 'a', { title: 'Roadmap' }),
+        note('n3', null, { title: 'ideas' }),
+        note('n4', 'w', { title: 'Izmir trip', categoryId: 'work' as CategoryId }),
+        note('n5', null, { title: '' }),
+        note('n6', null, { title: undefined }),
+      ];
+      s.notes = Object.fromEntries(notes.map((n) => [n.id, n]));
+      return s;
+    }
+    const filtered = (filter: string, s = named(), expanded: string[] = []): TreeRow[] =>
+      buildTreeRows(s, new Set(expanded as FolderId[]), DEFAULT_SORT, filter);
+
+    it('shows a matching note with its ancestor folders opened, leaving the expanded set alone', () => {
+      const expanded = new Set<FolderId>();
+      const rows = buildTreeRows(named(), expanded, DEFAULT_SORT, 'voice');
+      expect(ids(rows)).toEqual(['F:a', 'F:b', 'N:n1']);
+      expect(rows.map((r) => r.kind === 'folder' && r.expanded)).toEqual([true, true, false]);
+      expect(expanded.size).toBe(0);
+    });
+
+    it('shows a matching folder with its ancestors, and all of its contents as far as it is expanded', () => {
+      expect(ids(filtered('client'))).toEqual(['F:a', 'F:b']);
+      expect(ids(filtered('client', named(), ['b']))).toEqual(['F:a', 'F:b', 'N:n1']);
+      expect(ids(filtered('PROJ'))).toEqual(['F:a']);
+      expect(ids(filtered('PROJ', named(), ['a']))).toEqual(['F:a', 'F:b', 'N:n2']);
+    });
+
+    it('keeps to the view', () => {
+      expect(ids(filtered('trip', named({ kind: 'category', id: 'work' as CategoryId })))).toEqual(['F:w', 'N:n4']);
+      expect(ids(filtered('trip', named({ kind: 'system', id: 'system_uncategorized' })))).toEqual([]);
+      expect(ids(filtered('invoice', named({ kind: 'folder', id: 'b' as FolderId })))).toEqual(['F:b', 'N:n1']);
+    });
+
+    it('matches untitled notes by their label, but not titles still encrypted', () => {
+      expect(ids(filtered('untitled'))).toEqual(['N:n5']);
+    });
+
+    it('ignores case the way the UI language does', () => {
+      // In English, İ is an i with a dot, and I is i.
+      expect(ids(filtered('işler'))).toEqual(['F:w']);
+      expect(ids(filtered('izmir'))).toEqual(['F:w', 'N:n4']);
+      resetLocaleForTests(null);
+      chooseLocale('tr');
+      // In Turkish, İ pairs with i and I with ı.
+      expect(ids(filtered('İŞLER'))).toEqual(['F:w']);
+      expect(ids(filtered('izmir'))).toEqual([]);
+      expect(ids(filtered('ızmir'))).toEqual(['F:w', 'N:n4']);
+    });
+
+    it('is empty when nothing matches', () => {
+      expect(filtered('zzz')).toEqual([]);
+    });
   });
 
   describe('sort order', () => {

@@ -1,5 +1,5 @@
 import { createSignal, For, Show, type JSX } from 'solid-js';
-import { SYSTEM_ALL, SYSTEM_ARCHIVE, SYSTEM_TRASH, type SystemCategoryId } from '@ankylock/core';
+import { SYSTEM_ALL, SYSTEM_ARCHIVE, SYSTEM_TRASH, SYSTEM_UNCATEGORIZED, type SystemCategoryId } from '@ankylock/core';
 import type { DragDropManager } from '../../dnd/dragDropManager.js';
 import type { MenuTarget } from './ContextMenu.jsx';
 import type { Selection, WorkspaceStore } from '../../stores/workspaceStore.js';
@@ -10,6 +10,7 @@ import { createHover, fieldStyle, itemRowHeight, itemStyle, tokens, type ItemSta
 
 const SYSTEM_CATEGORY_KEYS = {
   [SYSTEM_ALL]: 'sidebar.allNotes',
+  [SYSTEM_UNCATEGORIZED]: 'sidebar.uncategorized',
   [SYSTEM_ARCHIVE]: 'sidebar.archive',
   [SYSTEM_TRASH]: 'sidebar.trash',
 } as const;
@@ -17,7 +18,7 @@ const SYSTEM_CATEGORY_KEYS = {
 /** Immutable system categories (BR-HIER-01): fixed labels, views rather than containers. */
 export const systemCategoryLabel = (id: SystemCategoryId): string => t(SYSTEM_CATEGORY_KEYS[id]);
 
-const SYSTEM_ORDER: SystemCategoryId[] = [SYSTEM_ALL, SYSTEM_ARCHIVE, SYSTEM_TRASH];
+const SYSTEM_ORDER: SystemCategoryId[] = [SYSTEM_ALL, SYSTEM_UNCATEGORIZED, SYSTEM_ARCHIVE, SYSTEM_TRASH];
 
 export interface CategoryListProps {
   readonly store: WorkspaceStore;

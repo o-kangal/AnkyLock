@@ -1,7 +1,8 @@
 import { buttonStyle, fieldStyle, itemStyle, tokens } from '../src/components/sidebar/styles.js';
+import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { NoteId } from '@ankylock/core';
+import type { FolderId, NoteId } from '@ankylock/core';
 import { Sidebar, TabBar, VirtualList } from '../src/index.js';
 import { panelTop, Popover } from '../src/components/Popover.jsx';
 import { setup } from './helpers.js';
@@ -113,6 +114,46 @@ describe('Sidebar', () => {
     mount(() => <Sidebar store={store} />);
     expect(folderNames()).toEqual(['Zeta', 'Alpha']);
     localStorage.removeItem('ankylock.sortOrder');
+  });
+
+  it('filters the tree by name from the header button until Escape', async () => {
+    const { store } = setup();
+    await store.createFolder('Projects', null, null);
+    await store.createFolder('Clients', 'id-1' as FolderId, null);
+    await store.createFolder('Zeta', null, null);
+    const shown = (): string[] => Array.from(root.querySelectorAll('[data-folder-id]'), (el) => el.getAttribute('data-folder-id') ?? '');
+    const field = (): HTMLInputElement | null => root.querySelector('input[role="searchbox"]');
+    const type = (text: string): void => {
+      const input = field();
+      if (!input) throw new Error('no filter field');
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    mount(() => <Sidebar store={store} />);
+    expect(shown()).toEqual(['id-1', 'id-3']);
+
+    root.querySelector<HTMLButtonElement>('button[aria-label="Filter by name"]')?.click();
+    expect(document.activeElement).toBe(field());
+    type('CLI');
+    // Projects opens to show the match inside it.
+    expect(shown()).toEqual(['id-1', 'id-2']);
+    type('nothing');
+    expect(shown()).toEqual([]);
+    expect(root.querySelector('[role="status"]')?.textContent).toBe('No names match.');
+
+    field()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(field()).toBeNull();
+    // The folder opened for the filter is closed again.
+    expect(shown()).toEqual(['id-1', 'id-3']);
+  });
+
+  it('opens and focuses the filter when the shortcut asks', () => {
+    const { store } = setup();
+    const [requests, setRequests] = createSignal(0);
+    mount(() => <Sidebar store={store} filterRequests={requests} />);
+    expect(root.querySelector('input[role="searchbox"]')).toBeNull();
+    setRequests(1);
+    expect(document.activeElement).toBe(root.querySelector('input[role="searchbox"]'));
   });
 });
 

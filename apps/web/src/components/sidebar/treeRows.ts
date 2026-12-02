@@ -1,6 +1,6 @@
-import type { FolderId } from '@ankylock/core';
+import { SYSTEM_ARCHIVE, SYSTEM_TRASH, SYSTEM_UNCATEGORIZED, type CategoryId, type FolderId } from '@ankylock/core';
 import type { FolderView, NoteView, WorkspaceState } from '../../stores/workspaceStore.js';
-import { compareNames } from '../../i18n/index.js';
+import { compareNames, nameIncludes, t } from '../../i18n/index.js';
 
 export type TreeRow =
   | { readonly kind: 'folder'; readonly folder: FolderView; readonly depth: number; readonly expanded: boolean }
@@ -41,8 +41,8 @@ type Item = Pick<FolderView, 'isArchived' | 'deletedAt'>;
 /** Which folders and notes a view shows: Trash shows trashed items, Archive archived ones, the rest live ones. */
 function visibilityFor(state: WorkspaceState): (item: Item) => boolean {
   const { selection } = state;
-  if (selection.kind === 'system' && selection.id === 'system_trash') return (i) => i.deletedAt !== null;
-  if (selection.kind === 'system' && selection.id === 'system_archive') return (i) => i.deletedAt === null && i.isArchived;
+  if (selection.kind === 'system' && selection.id === SYSTEM_TRASH) return (i) => i.deletedAt !== null;
+  if (selection.kind === 'system' && selection.id === SYSTEM_ARCHIVE) return (i) => i.deletedAt === null && i.isArchived;
   return (i) => i.deletedAt === null && !i.isArchived;
 }
 
@@ -51,10 +51,19 @@ function visibilityFor(state: WorkspaceState): (item: Item) => boolean {
  * visible folders whose parent is not visible in this view (so an archived or trashed folder
  * shows with its subtree in Archive or Trash), followed by visible notes outside visible folders.
  * - All Notes / Archive / Trash: everything visible in that view.
- * - A custom category: its roots and loose notes only.
+ * - A custom category: its roots and loose notes only; Uncategorized: those without a category.
  * - A folder: that folder's subtree.
+ *
+ * A `filter` keeps the rows whose names contain it, with their ancestor folders, which open to
+ * show them whatever `expanded` says; a matching folder keeps all of its contents. A note whose
+ * title is still encrypted matches nothing until it is decrypted.
  */
-export function buildTreeRows(state: WorkspaceState, expanded: ReadonlySet<FolderId>, order: SortOrder = DEFAULT_SORT): TreeRow[] {
+export function buildTreeRows(
+  state: WorkspaceState,
+  expanded: ReadonlySet<FolderId>,
+  order: SortOrder = DEFAULT_SORT,
+  filter = '',
+): TreeRow[] {
   const folderSort = directed(folderOrder(order.key), order.reversed);
   const noteSort = directed(noteOrder[order.key], order.reversed);
   const visible = visibilityFor(state);
@@ -70,17 +79,37 @@ export function buildTreeRows(state: WorkspaceState, expanded: ReadonlySet<Folde
     children.set(folder.parentId, siblings);
   }
 
+  const filtering = filter !== '';
+  const folderHit = (folder: FolderView): boolean => nameIncludes(folder.name, filter);
+  const noteHit = (note: NoteView): boolean =>
+    note.title !== undefined && nameIncludes(note.title || t('note.untitled'), filter);
+  // Folders holding a match somewhere below them: they open while filtering.
+  const holdsMatch = new Set<FolderId>();
+  if (filtering) {
+    const parentOf = new Map(folders.map((f) => [f.id, f.parentId]));
+    const markAncestors = (from: FolderId | null): void => {
+      for (let id = from; id !== null && parentOf.has(id) && !holdsMatch.has(id); id = parentOf.get(id) ?? null) {
+        holdsMatch.add(id);
+      }
+    };
+    for (const folder of folders) if (folderHit(folder)) markAncestors(folder.parentId);
+    for (const note of notes) if (noteHit(note)) markAncestors(note.folderId);
+  }
+
   const rows: TreeRow[] = [];
   const rendered = new Set<FolderId>();
-  const addFolder = (folder: FolderView, depth: number): void => {
+  /** `showAll`: inside a matching folder (or not filtering), every child shows. */
+  const addFolder = (folder: FolderView, depth: number, showAll: boolean): void => {
     // Guards against cyclic data so rendering can never loop.
     if (rendered.has(folder.id)) return;
+    const hit = showAll || folderHit(folder);
+    if (!hit && !holdsMatch.has(folder.id)) return;
     rendered.add(folder.id);
-    const isExpanded = expanded.has(folder.id);
+    const isExpanded = expanded.has(folder.id) || holdsMatch.has(folder.id);
     rows.push({ kind: 'folder', folder, depth, expanded: isExpanded });
     if (!isExpanded) return;
-    for (const child of (children.get(folder.id) ?? []).sort(folderSort)) addFolder(child, depth + 1);
-    for (const note of notes.filter((n) => n.folderId === folder.id).sort(noteSort)) {
+    for (const child of (children.get(folder.id) ?? []).sort(folderSort)) addFolder(child, depth + 1, hit);
+    for (const note of notes.filter((n) => n.folderId === folder.id && (hit || noteHit(n))).sort(noteSort)) {
       rows.push({ kind: 'note', note, depth: depth + 1 });
     }
   };
@@ -88,16 +117,19 @@ export function buildTreeRows(state: WorkspaceState, expanded: ReadonlySet<Folde
   const { selection } = state;
   if (selection.kind === 'folder') {
     const root = folders.find((f) => f.id === selection.id);
-    if (root) addFolder(root, 0);
+    if (root) addFolder(root, 0, !filtering);
     return rows;
   }
 
-  const categoryId = selection.kind === 'category' ? selection.id : null;
-  const inCategory = (item: { categoryId: FolderView['categoryId'] }): boolean =>
-    categoryId === null || item.categoryId === categoryId;
+  // The category a view keeps to (null: none), or undefined where any category shows.
+  const only: CategoryId | null | undefined =
+    selection.kind === 'category' ? selection.id : selection.id === SYSTEM_UNCATEGORIZED ? null : undefined;
+  const inCategory = (item: { categoryId: FolderView['categoryId'] }): boolean => only === undefined || item.categoryId === only;
   const roots = folders.filter((f) => (f.parentId === null || !visibleIds.has(f.parentId)) && inCategory(f));
-  for (const folder of roots.sort(folderSort)) addFolder(folder, 0);
-  const loose = notes.filter((n) => (n.folderId === null || !visibleIds.has(n.folderId)) && inCategory(n));
+  for (const folder of roots.sort(folderSort)) addFolder(folder, 0, !filtering);
+  const loose = notes.filter(
+    (n) => (n.folderId === null || !visibleIds.has(n.folderId)) && inCategory(n) && (!filtering || noteHit(n)),
+  );
   for (const note of loose.sort(noteSort)) rows.push({ kind: 'note', note, depth: 0 });
   return rows;
 }

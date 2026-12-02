@@ -37,6 +37,7 @@ export function shortcutGuide(platform: Platform, apple: boolean): readonly Guid
         { action: 'guide.findPrevious', keys: ['Shift+F3', 'Mod+Shift+G'] },
         { action: 'guide.goToLine', keys: ['Mod+Alt+G'] },
         { action: 'guide.closePanel', keys: ['Esc'] },
+        { action: 'guide.filterTree', keys: [shortcutKeys('filter-tree', platform)] },
       ],
     },
     {

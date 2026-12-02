@@ -36,7 +36,7 @@
 - **BR-NOTE-04 (Size Limit):** Maximum plaintext payload per note is **10 MB**.
 
 ### 2.2 Hierarchy & Taxonomy
-- **BR-HIER-01 (System Category Immutability):** `system_all`, `system_archive`, and `system_trash` are immutable singletons. Attempts to rename, delete, reorder, or reparent them must throw a domain validation error.
+- **BR-HIER-01 (System Category Immutability):** `system_all`, `system_uncategorized`, `system_archive`, and `system_trash` are immutable singletons. They are views, not containers: nothing can be assigned to them, and attempts to rename, delete, reorder, or reparent them must throw a domain validation error. `system_uncategorized` lists what belongs to no category, the way a custom category lists its own items: live root folders without a category (with their subtrees) and live loose notes without one.
 - **BR-HIER-02 (Custom Category Constraints):** Custom category names must be 1–50 characters after trimming whitespace and unique (case-insensitive) across the workspace.
 - **BR-HIER-03 (Folder Depth Limit):** Folders may nest up to a maximum depth of **3 levels** (`Root Folder -> Level 2 -> Level 3`). Any operation exceeding depth 3 must be rejected.
 - **BR-HIER-04 (Loose Notes):** Notes may reside directly under a category or workspace root (`folder_id = NULL`).

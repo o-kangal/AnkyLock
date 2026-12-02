@@ -153,7 +153,7 @@ mod tests {
     #[test]
     fn system_categories_are_immutable() {
         let mut conn = test_conn();
-        for id in ["system_all", "system_archive", "system_trash"] {
+        for id in crate::commands::SYSTEM_CATEGORY_IDS {
             assert_eq!(code(create_category(&mut conn, id, "eA==", T)), "ERR_SYSTEM_CATEGORY_IMMUTABLE");
             assert_eq!(code(rename_category(&mut conn, id, "eA==", T)), "ERR_SYSTEM_CATEGORY_IMMUTABLE");
             assert_eq!(code(delete_category(&mut conn, id, T)), "ERR_SYSTEM_CATEGORY_IMMUTABLE");

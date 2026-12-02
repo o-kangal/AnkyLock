@@ -594,7 +594,9 @@ mod tests {
             create_folder(&mut conn, "c", Some("b"), None, "Yw==", T).unwrap();
             set_folder_category(&mut conn, "b", "cat", T + 2).unwrap();
             assert_eq!(folder(&conn, "c").category_id.as_deref(), Some("cat"));
-            assert_eq!(code(set_folder_category(&mut conn, "b", "system_all", T)), "ERR_SYSTEM_CATEGORY_IMMUTABLE");
+            for id in crate::commands::SYSTEM_CATEGORY_IDS {
+                assert_eq!(code(set_folder_category(&mut conn, "b", id, T)), "ERR_SYSTEM_CATEGORY_IMMUTABLE");
+            }
             assert_eq!(code(set_folder_category(&mut conn, "b", "ghost", T)), "ERR_NOT_FOUND");
             trash_folder(&mut conn, "b", T + 3).unwrap();
             assert_eq!(code(set_folder_category(&mut conn, "b", "other", T)), "ERR_READ_ONLY_TRASHED_ENTITY");

@@ -117,6 +117,13 @@ describe('dropping on the empty tree area', () => {
     expect(store.state.notes[note]).toMatchObject({ folderId: null, categoryId: category });
   });
 
+  it('takes a note out of its category when dropped on the empty area of Uncategorized', async () => {
+    const { store, dnd, note } = await categorizedNote();
+    store.select({ kind: 'system', id: 'system_uncategorized' });
+    expectOk(await dnd.drop({ kind: 'note', id: note }, { kind: 'root' }));
+    expect(store.state.notes[note]).toMatchObject({ folderId: null, categoryId: null });
+  });
+
   it('moves into the selected folder in a folder view', async () => {
     const { store, dnd, note } = await categorizedNote();
     await store.createFolder('Inbox', null, null);
