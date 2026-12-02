@@ -24,7 +24,7 @@ async function bundle(code: string): Promise<string> {
       root: dir,
       logLevel: 'warn',
       customLogger: logger,
-      build: { write: false, rollupOptions: { input: join(dir, 'entry.js') } },
+      build: { write: false, rolldownOptions: { input: join(dir, 'entry.js') } },
     });
     return logged.join('\n');
   } finally {

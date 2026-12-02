@@ -66,7 +66,7 @@ export default defineConfig(async () => {
       emptyOutDir: true,
       // Small files stay files: the CSP forbids `data:` fonts and images.
       assetsInlineLimit: 0,
-      rollupOptions: { input: files.filter((f) => f.file.endsWith('.html')).map((f) => join(pagesDir, f.file)) },
+      rolldownOptions: { input: files.filter((f) => f.file.endsWith('.html')).map((f) => join(pagesDir, f.file)) },
     },
   };
 });
