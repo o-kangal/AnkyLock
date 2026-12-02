@@ -70,9 +70,14 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           VITE_RELAY_URL: ''
+          # For AppImage managers such as Gear Lever: linuxdeploy's AppImage plugin writes the
+          # version into the desktop file (X-AppImage-Version) and embeds the update information
+          # (AppImage spec), which points at the latest GitHub release's .zsync file.
+          LDAI_VERSION: ${{ steps.version.outputs.version }}
         run: |
           # Without a client id the app would build without Google sign-in.
           if [ -z "$ANKYLOCK_GOOGLE_CLIENT_ID" ]; then echo "::error::Set the ANKYLOCK_GOOGLE_CLIENT_ID secret."; exit 1; fi
+          export LDAI_UPDATE_INFORMATION="gh-releases-zsync|${GITHUB_REPOSITORY%%/*}|${GITHUB_REPOSITORY#*/}|latest|ankylock_*_amd64.AppImage.zsync"
           # Updater artifacts (the AppImage's .sig) only here, where the signing key is.
           pnpm --filter @ankylock/desktop exec tauri build --ci --bundles appimage,deb,rpm \
             --config '{"bundle":{"createUpdaterArtifacts":true}}'
@@ -85,6 +90,28 @@ jobs:
           cp target/release/bundle/appimage/*.AppImage target/release/bundle/appimage/*.AppImage.sig \
             target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm THIRD_PARTY_NOTICES.md release/
           appimage=$(basename release/*.AppImage)
+
+          # The update information AppImage managers read (see Build), checked so that a change in
+          # the bundler can't drop it unnoticed.
+          readelf --string-dump=.upd_info --wide "release/$appimage" | grep -qF "gh-releases-zsync|${GITHUB_REPOSITORY%%/*}|${GITHUB_REPOSITORY#*/}|latest|" \
+            || { echo "::error::The AppImage carries no update information."; exit 1; }
+          (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/release/$appimage" --appimage-extract '*.desktop' > /dev/null)
+          grep -qx "X-AppImage-Version=$VERSION" "$RUNNER_TEMP"/squashfs-root/*.desktop \
+            || { echo "::error::The AppImage's desktop file doesn't carry version $VERSION."; cat "$RUNNER_TEMP"/squashfs-root/*.desktop; exit 1; }
+
+          # zsyncmake writes the .zsync into the directory the bundler ran in, not beside the AppImage.
+          mapfile -t zsyncs < <(find . -path ./release -prune -o -name "$appimage.zsync" -print)
+          if [ "${#zsyncs[@]}" -ne 1 ]; then
+            echo "::error::Expected one $appimage.zsync, found ${#zsyncs[@]}. All .zsync files:"
+            find . -name '*.zsync'
+            exit 1
+          fi
+          echo "Using ${zsyncs[0]}"
+          cp "${zsyncs[0]}" release/
+          # The .zsync describes the AppImage as published: nothing may change it after appimagetool.
+          [ "$(sed -n 's/^SHA-1: //p' "release/$appimage.zsync")" = "$(sha1sum "release/$appimage" | cut -d' ' -f1)" ] \
+            || { echo "::error::$appimage.zsync doesn't match the AppImage."; exit 1; }
+
           node scripts/release-files.ts manifest "$VERSION" \
             "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$appimage" "release/$appimage.sig" > release/latest.json
           (cd release && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)

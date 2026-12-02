@@ -53,7 +53,7 @@ What it does not promise: protection against malware on an unlocked device, or a
 
 ## Download and install
 
-Linux packages (AppImage, `.deb`, `.rpm`) are published on [GitHub Releases](https://github.com/o-kangal/AnkyLock/releases) and at [ankylock.com/download](https://ankylock.com/download/), with SHA-256 checksums and build provenance (`gh attestation verify <file> --repo o-kangal/AnkyLock`). The AppImage updates itself, after asking. Windows and macOS builds come later; until then, build them from source.
+Linux packages (AppImage, `.deb`, `.rpm`) are published on [GitHub Releases](https://github.com/o-kangal/AnkyLock/releases) and at [ankylock.com/download](https://ankylock.com/download/), with SHA-256 checksums and build provenance (`gh attestation verify <file> --repo o-kangal/AnkyLock`). The AppImage updates itself, after asking; it also carries its version and update information for AppImage managers such as Gear Lever. Windows and macOS builds come later; until then, build them from source.
 
 The web app runs at [app.ankylock.com](https://app.ankylock.com) and installs as an app from the browser.
 

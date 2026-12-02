@@ -2,6 +2,12 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
+## [0.2.3] - Unreleased
+
+### Added
+
+- The AppImage carries its version and update information, so AppImage managers such as Gear Lever show the version and can check for and download updates. A `.zsync` file is published with each release for this, which lets them download only the parts that changed.
+
 ## [0.2.2] - 2026-12-02
 
 ### Fixed
