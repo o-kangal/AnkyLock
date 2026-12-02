@@ -59,7 +59,7 @@ The web app runs at [app.ankylock.com](https://app.ankylock.com) and installs as
 
 ## Build from source
 
-Prerequisites: Node.js 20+, pnpm 9+, Rust 1.80+, and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/) for your platform.
+Prerequisites: Node.js 26+, pnpm 9+, Rust 1.94+, and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/) for your platform.
 
 ```bash
 pnpm install --frozen-lockfile

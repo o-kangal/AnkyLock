@@ -4,7 +4,7 @@ Thank you for helping! Bug reports, ideas and pull requests are all welcome. For
 
 ## Getting started
 
-Install Node.js 20+, pnpm 9+, Rust 1.80+ and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), then:
+Install Node.js 26+, pnpm 9+, Rust 1.94+ and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), then:
 
 ```bash
 pnpm install --frozen-lockfile
