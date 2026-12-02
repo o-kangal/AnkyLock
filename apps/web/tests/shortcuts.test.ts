@@ -20,6 +20,16 @@ describe('workspaceCommand', () => {
     expect(workspaceCommand(key({ ctrlKey: true, altKey: true, code: 'KeyN' }), 'web')).toBeNull();
   });
 
+  it('filters the sidebar with Shift added to the find key, which stays the editor\'s alone', () => {
+    expect(workspaceCommand(key({ ctrlKey: true, shiftKey: true, key: 'F' }), 'desktop')).toBe('filter-tree');
+    expect(workspaceCommand(key({ metaKey: true, shiftKey: true, key: 'f' }), 'desktop')).toBe('filter-tree');
+    expect(workspaceCommand(key({ ctrlKey: true, key: 'f' }), 'desktop')).toBeNull();
+    expect(workspaceCommand(key({ altKey: true, shiftKey: true, key: 'Ï', code: 'KeyF' }), 'web')).toBe('filter-tree');
+    expect(workspaceCommand(key({ altKey: true, code: 'KeyF' }), 'web')).toBeNull();
+    expect(shortcutLabel('filter-tree', 'desktop', false)).toBe('Ctrl+Shift+F');
+    expect(shortcutLabel('filter-tree', 'web', false)).toBe('Alt+Shift+F');
+  });
+
   it('labels shortcuts per platform', () => {
     expect(shortcutLabel('new-tab', 'desktop')).toBe('Ctrl+N');
     expect(shortcutLabel('new-tab', 'web')).toBe('Alt+N');

@@ -118,7 +118,7 @@ function RetentionSettings(props: { readonly store: WorkspaceStore; readonly onD
 }
 
 /** Header of the Trash view: retention settings (gear) and Empty Trash (bin), each in a popover. */
-export function TrashToolbar(props: { readonly store: WorkspaceStore }): JSX.Element {
+export function TrashToolbar(props: { readonly store: WorkspaceStore; readonly filterButton?: JSX.Element }): JSX.Element {
   let row!: HTMLDivElement;
   const [open, setOpen] = createSignal<'settings' | 'empty' | null>(null);
   /** Opens below the toolbar, right-aligned with it. */
@@ -145,6 +145,7 @@ export function TrashToolbar(props: { readonly store: WorkspaceStore }): JSX.Ele
   return (
     <div ref={row} style={{ ...rowStyle(0), cursor: 'default', color: tokens.muted }}>
       <span style={{ flex: '1' }}>{t('sidebar.trash')}</span>
+      {props.filterButton}
       <button
         type="button"
         aria-label={t('trash.settings')}

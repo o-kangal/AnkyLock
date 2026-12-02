@@ -1048,7 +1048,7 @@ pnpm -r run typecheck && pnpm -r run test && cargo test --workspace
 ```
 
 ### Task 14b: Filter the Sidebar by Name
-- **Status:** ⏳ Planned (0.2.3)
+- **Status:** ✅ Completed (2026-12-02)
 - **Type:** Frontend/UI
 - **Read-Only Context Files:** `apps/web/src/components/sidebar/{FolderTree.tsx,treeRows.ts}`, `apps/web/src/keyboard/shortcuts.ts`, `apps/web/src/components/sidebar/SortMenu.tsx`
 - **Target Files (Create/Modify):**

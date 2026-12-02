@@ -77,6 +77,15 @@ export const formatDateTime = (at: EpochMs | number): string =>
 /** Orders names as the language does (Ç after C, Ş after S, ı before i in Turkish). */
 export const compareNames = (a: string, b: string): number => a.localeCompare(b, TAGS[locale()], { sensitivity: 'base', numeric: true });
 
+/**
+ * Whether `name` contains `query`, ignoring case the way the UI language does (Turkish İ/i, I/ı).
+ * Other languages lower İ to i plus a combining dot, which is dropped so that it matches i.
+ */
+export function nameIncludes(name: string, query: string): boolean {
+  const fold = (text: string): string => text.normalize().toLocaleLowerCase(TAGS[locale()]).replace(/i\u0307/g, 'i');
+  return fold(name).includes(fold(query));
+}
+
 /** Error codes from the packages, whose messages stay English (AGENTS.md), and their UI text. */
 const ERROR_KEYS: Readonly<Record<string, MessageKey>> = {
   ERR_CIRCULAR_HIERARCHY: 'error.circularHierarchy',

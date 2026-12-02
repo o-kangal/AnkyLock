@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, Match, Show, Switch, type JSX } from 'solid-js';
+import { createEffect, createMemo, createSignal, Match, on, Show, Switch, type Accessor, type JSX } from 'solid-js';
 import { isLiveSystemView, type FolderId } from '@ankylock/core';
 import type { DragDropManager } from '../../dnd/dragDropManager.js';
 import { createSortPreference } from '../../preferences/devicePreferences.js';
@@ -8,6 +8,7 @@ import type { MenuTarget } from './ContextMenu.jsx';
 import { TrashToolbar } from './TrashToolbar.jsx';
 import { NoteItem } from './NoteItem.jsx';
 import { SortMenu } from './SortMenu.jsx';
+import { FilterButton, TreeFilter } from './TreeFilter.jsx';
 import { TOUCH_TARGET_PX, useNarrowScreen } from '../../layout/screen.js';
 import { longPress, RowMenuButton } from './rowMenu.jsx';
 import { createHover, itemRowHeight, itemStyle, rowStyle, tokens } from './styles.js';
@@ -18,6 +19,8 @@ export interface FolderTreeProps {
   readonly store: WorkspaceStore;
   readonly dnd: DragDropManager;
   readonly onItemMenu?: (event: MouseEvent, item: MenuTarget) => void;
+  /** Counts the requests (the shortcut) to open the name filter and focus it. */
+  readonly filterRequests?: Accessor<number>;
 }
 
 /**
@@ -27,11 +30,27 @@ export interface FolderTreeProps {
 export function FolderTree(props: FolderTreeProps): JSX.Element {
   const [expanded, setExpanded] = createSignal<ReadonlySet<FolderId>>(new Set());
   const sort = createSortPreference();
-  const rows = createMemo(() => buildTreeRows(props.store.state, expanded(), sort.order()));
+  // The name filter; it stays as the view changes, so a search can move on to All Notes.
+  const [filtering, setFiltering] = createSignal(false);
+  const [query, setQuery] = createSignal('');
+  const filter = (): string => query().trim();
+  const rows = createMemo(() => buildTreeRows(props.store.state, expanded(), sort.order(), filter()));
 
-  // Rows decrypt their titles when they first render; sorting by name needs every title first.
+  let filterInput: HTMLInputElement | undefined;
+  const openFilter = (): void => {
+    setFiltering(true);
+    filterInput?.focus();
+  };
+  const closeFilter = (): void => {
+    setQuery('');
+    setFiltering(false);
+    filterInput = undefined;
+  };
+  createEffect(on(() => props.filterRequests?.(), openFilter, { defer: true }));
+
+  // Rows decrypt their titles when they first render; sorting or filtering by name needs every title first.
   createEffect(() => {
-    if (sort.order().key !== 'name') return;
+    if (sort.order().key !== 'name' && filter() === '') return;
     for (const note of Object.values(props.store.state.notes)) {
       if (note.title === undefined) void props.store.loadTitle(note.id);
     }
@@ -68,7 +87,8 @@ export function FolderTree(props: FolderTreeProps): JSX.Element {
         fallback={
           <div style={{ ...rowStyle(0, headerHeight()), cursor: 'default', color: tokens.muted, 'justify-content': 'space-between' }}>
             <span>{t('sidebar.folders')}</span>
-            <span style={{ display: 'flex', gap: '4px' }}>
+            <span style={{ display: 'flex', gap: '4px', 'align-items': 'center' }}>
+              <FilterButton onClick={openFilter} />
               <SortMenu sort={sort} />
               <Show when={canCreate()}>
                 <button
@@ -84,7 +104,22 @@ export function FolderTree(props: FolderTreeProps): JSX.Element {
           </div>
         }
       >
-        <TrashToolbar store={props.store} />
+        <TrashToolbar store={props.store} filterButton={<FilterButton onClick={openFilter} />} />
+      </Show>
+      <Show when={filtering()}>
+        <TreeFilter
+          value={query()}
+          onInput={setQuery}
+          onClose={closeFilter}
+          ref={(input) => {
+            filterInput = input;
+          }}
+        />
+      </Show>
+      <Show when={filter() !== '' && rows().length === 0}>
+        <div role="status" style={{ ...rowStyle(0), cursor: 'default', color: tokens.muted }}>
+          {t('sidebar.filterEmpty')}
+        </div>
       </Show>
       <div style={{ flex: '1', 'min-height': '0' }}>
         <VirtualList items={rows()} rowHeight={rowHeight()}>

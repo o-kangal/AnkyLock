@@ -14,6 +14,8 @@ export interface SidebarProps {
   readonly logoFace?: Accessor<LogoFace>;
   /** Enables "Rename" in a note's menu. */
   readonly renameNote?: RenameNote;
+  /** Counts the requests (the shortcut) to open the tree's name filter. */
+  readonly filterRequests?: Accessor<number>;
 }
 
 /** Left navigation: the logo, then categories, then the virtualized folder/note tree. */
@@ -67,6 +69,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
         store={props.store}
         dnd={dnd}
         onItemMenu={openMenu}
+        {...(props.filterRequests ? { filterRequests: props.filterRequests } : {})}
       />
       <Show when={menu()}>
         {(open) => (

@@ -60,6 +60,7 @@ export function Workspace(props: {
   const narrow = useNarrowScreen();
   /** On narrow screens the sidebar is a drawer over the editor. */
   const [drawer, setDrawer] = createSignal(false);
+  const [filterRequests, setFilterRequests] = createSignal(0);
   const [exporting, setExporting] = createSignal<{ scope: ExportScope; label: string } | null>(null);
   const [guide, setGuide] = createSignal(false);
   const [searchRequests, setSearchRequests] = createSignal(0);
@@ -100,6 +101,10 @@ export function Workspace(props: {
       const { tabs, activeTabIndex } = store.state;
       if (command === 'toggle-wrap') wrap.toggle();
       else if (command === 'shortcut-guide') setGuide(true);
+      else if (command === 'filter-tree') {
+        if (narrow()) setDrawer(true);
+        setFilterRequests((count) => count + 1);
+      }
       else if (command === 'new-tab') void store.createTab();
       else if (command === 'close-tab' && activeTabIndex >= 0) closeTab(activeTabIndex);
       else if ((command === 'next-tab' || command === 'previous-tab') && tabs.length > 0) {
@@ -148,7 +153,12 @@ export function Workspace(props: {
           }}
         >
           <div role={narrow() ? 'dialog' : undefined} aria-label={narrow() ? t('tabs.navigation') : undefined} style={sidebarStyle()}>
-            <Sidebar store={store} logoFace={props.runtime.logoFace} renameNote={(id, name) => props.runtime.renameNote(id, name)} />
+            <Sidebar
+              store={store}
+              logoFace={props.runtime.logoFace}
+              renameNote={(id, name) => props.runtime.renameNote(id, name)}
+              filterRequests={filterRequests}
+            />
           </div>
           <Show when={narrow() && drawer()}>
             <div
