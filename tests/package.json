@@ -15,7 +15,7 @@
     "@ankylock/storage": "workspace:*",
     "@ankylock/sync": "workspace:*",
     "@ankylock/web": "workspace:*",
-    "solid-js": "1.9.17",
+    "solid-js": "2.0.4",
     "yjs": "13.6.33"
   },
   "devDependencies": {
