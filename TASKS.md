@@ -1068,6 +1068,41 @@ pnpm -r run typecheck && pnpm -r run test && cargo test --workspace
 pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test
 ```
 
+### Task 15a: Migrate to Solid 2
+- **Type:** Frontend/Dependencies
+- **Read-Only Context Files:** the Solid 2 release notes and migration guide, `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/stores/workspaceStore.ts`, `eslint.config.js`
+- **Target Files (Create/Modify):**
+  - `package.json` files that depend on `solid-js` or `vite-plugin-solid` (`apps/desktop`, `apps/web`, `packages/editor`, `tests`), `pnpm-lock.yaml`
+  - the Solid components, stores and tests that use APIs Solid 2 changed
+  - `.github/dependabot.yml` only if a rule is needed for the new packages
+- **Step-by-Step Instructions:**
+  1. Dependabot ignores `solid-js` 2.x since 2026-12-15 (PR #39, `@dependabot ignore this major version`). Re-enable it when the migration starts: reopen #39 or comment `@dependabot unignore solid-js`.
+  2. Move `solid-js` to the current 2.x release and `vite-plugin-solid` to the version that supports it, at exact versions, written by hand. CI on #39 showed what breaks: `solid-js/web` is no longer a module of `solid-js`, `on` and the `JSX` namespace are no longer exported from `solid-js`, and `createEffect`/`createMemo` now take 2–3 arguments.
+  3. Check that `eslint-plugin-solid` supports Solid 2 before relying on its rules.
+  4. Keep the memory rules (one mounted EditorView, `onCleanup` for every listener, virtualized lists) and the existing test coverage; don't loosen strict types to get through the migration.
+  5. Confirm the desktop app and the web app by hand: open, unlock, edit, switch tabs, sidebar filter and drag-and-drop.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+### Task 15b: Move to pnpm 12
+- **Type:** Tooling
+- **Read-Only Context Files:** the pnpm 11 and 12 release notes, `package.json`, `pnpm-workspace.yaml`, `.github/workflows/*.yml`, `.github/dependabot.yml`
+- **Target Files (Create/Modify):**
+  - `package.json` (`packageManager`, `engines.pnpm`), `pnpm-lock.yaml`, `pnpm-workspace.yaml`
+  - `.github/workflows/*.yml` if `pnpm/action-setup` needs a newer version
+  - `README.md` and `TASKS.md` prerequisites (`pnpm 9+`)
+- **Step-by-Step Instructions:**
+  1. The repository uses pnpm 10.34.6; the current release is 12.x. Read the breaking changes of 11 and 12 first, especially for the lockfile format, settings (the release-age limit, overrides, allowed build scripts) and workspace protocol.
+  2. Install the new pnpm locally (the user runs the install), set `packageManager` to the exact version and raise `engines.pnpm`, then regenerate the lockfile with `pnpm install` and review its diff.
+  3. Keep the supply-chain settings in force: the 7-day minimum release age, the `pnpm.overrides` security pins and the allowed build scripts. Confirm each still applies under the new version.
+  4. Make sure CI (`pnpm/action-setup`), the release and deploy workflows, and Dependabot's npm jobs work with the new lockfile.
+- **Verification:**
+``` bash
+pnpm install --frozen-lockfile && pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
 ---
 
 ## Later (Not Planned Yet)
@@ -1142,4 +1177,6 @@ Task 1 (Workspace & Config)
                                                            └──► Task 13g (GitHub Releases for Linux)
                                                                    └──► Task 14a (Uncategorized View, 0.2.3)
                                                                            └──► Task 14b (Sidebar Name Filter, 0.2.3)
+                                                                                   ├──► Task 15a (Migrate to Solid 2)
+                                                                                   └──► Task 15b (Move to pnpm 12)
 ``` 
