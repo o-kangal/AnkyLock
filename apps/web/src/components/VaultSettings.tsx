@@ -1,4 +1,5 @@
-import { createSignal, For, Match, Show, Switch, untrack, useContext, type JSX } from 'solid-js';
+import { createSignal, For, Match, Show, Switch, untrack, useContext } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { MAX_VAULT_NAME_LENGTH, type Runtime } from '../runtime/createRuntime.js';
 import { touchSized, useNarrowScreen } from '../layout/screen.js';
 import { useExport } from '../export/saveFile.js';
@@ -6,6 +7,7 @@ import { THEME_CHOICES, ThemeContext } from '../theme/colorScheme.js';
 import { buttonStyle, fieldStyle, tokens } from './sidebar/styles.js';
 import { chooseLocale, LOCALE_CHOICES, localeChoice, t, type LocaleChoice } from '../i18n/index.js';
 import { themeLabel, ThemeIcon } from './ThemeIcon.jsx';
+import { ariaBool } from './aria.js';
 
 export type VaultSettingsView = 'menu' | 'remove' | 'delete' | 'wipe' | 'relay';
 
@@ -42,7 +44,7 @@ export function VaultSettings(props: {
   const displayName = (): string => props.runtime.vaultName() ?? t('vault.unnamed');
   /** Typed to confirm deleting all Drive data. */
   const confirmWord = (): string => t('common.confirmWord');
-  const [view, setView] = createSignal<VaultSettingsView>(props.initialView ?? 'menu');
+  const [view, setView] = createSignal<VaultSettingsView>(untrack(() => props.initialView) ?? 'menu');
   const [name, setName] = createSignal(untrack(() => props.runtime.vaultName()) ?? '');
   const [typed, setTyped] = createSignal('');
   const [relayInput, setRelayInput] = createSignal('');
@@ -84,7 +86,7 @@ export function VaultSettings(props: {
               {t('vault.name')}
               <input
                 aria-label={t('vault.name')}
-                maxLength={MAX_VAULT_NAME_LENGTH}
+                maxlength={MAX_VAULT_NAME_LENGTH}
                 value={name()}
                 onInput={(e) => setName(e.currentTarget.value)}
                 style={field()}
@@ -142,7 +144,7 @@ export function VaultSettings(props: {
                     {(choice) => (
                       <button
                         type="button"
-                        aria-pressed={current().choice() === choice}
+                        aria-pressed={ariaBool(current().choice() === choice)}
                         style={{
                           ...button(),
                           'margin-top': '0',
@@ -171,7 +173,7 @@ export function VaultSettings(props: {
                 {(choice) => (
                   <button
                     type="button"
-                    aria-pressed={localeChoice() === choice}
+                    aria-pressed={ariaBool(localeChoice() === choice)}
                     style={{
                       ...button(),
                       'margin-top': '0',

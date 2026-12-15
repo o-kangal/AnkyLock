@@ -30,14 +30,15 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
     "@lezer/highlight": "1.2.5",
-    "solid-js": "1.9.17",
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5",
     "y-codemirror.next": "0.3.6",
     "yjs": "13.6.33"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
     "jsdom": "31.0.1",
     "typescript": "6.0.3",
-    "vite-plugin-solid": "2.11.17",
     "vitest": "5.1.2"
   }
 }

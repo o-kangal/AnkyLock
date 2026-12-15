@@ -1069,6 +1069,7 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test
 ```
 
 ### Task 15a: Migrate to Solid 2
+- **Status:** ✅ Completed (2026-12-16)
 - **Type:** Frontend/Dependencies
 - **Read-Only Context Files:** the Solid 2 release notes and migration guide, `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/stores/workspaceStore.ts`, `eslint.config.js`
 - **Target Files (Create/Modify):**

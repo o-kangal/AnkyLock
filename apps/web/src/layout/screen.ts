@@ -1,4 +1,5 @@
-import { createContext, createSignal, onCleanup, useContext, type Accessor, type JSX } from 'solid-js';
+import { createContext, createSignal, onCleanup, useContext, type Accessor } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { NARROW_SCREEN_PX } from '../preferences/devicePreferences.js';
 
 /** Phone-sized screens get the drawer layout, a short status bar and touch-sized targets. */

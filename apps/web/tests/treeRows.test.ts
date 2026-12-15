@@ -1,3 +1,4 @@
+import { flush } from 'solid-js';
 import { describe, expect, it } from 'vitest';
 import type { CategoryId, EpochMs, FolderId, NoteId } from '@ankylock/core';
 import { afterEach } from 'vitest';
@@ -160,7 +161,9 @@ describe('buildTreeRows', () => {
       expect(ids(filtered('işler'))).toEqual(['F:w']);
       expect(ids(filtered('izmir'))).toEqual(['F:w', 'N:n4']);
       resetLocaleForTests(null);
+      flush();
       chooseLocale('tr');
+      flush();
       // In Turkish, İ pairs with i and I with ı.
       expect(ids(filtered('İŞLER'))).toEqual(['F:w']);
       expect(ids(filtered('izmir'))).toEqual([]);

@@ -1,4 +1,4 @@
-import { createStore, produce } from 'solid-js/store';
+import { createStore, flush } from 'solid-js';
 import {
   DEFAULT_RETENTION_DAYS,
   err,
@@ -68,8 +68,8 @@ export type Selection =
   | { readonly kind: 'folder'; readonly id: FolderId };
 
 /**
- * Sidebar and tab state. Fields are mutable only so Solid's path setters type-check; consumers
- * get the store proxy, which can't be written outside the store's actions. Holds ids, flags, names and titles only: note bodies live in Y.Docs,
+ * Sidebar and tab state. Fields are mutable only so the store's draft setters type-check;
+ * consumers get the store proxy, which can't be written outside the store's actions. Holds ids, flags, names and titles only: note bodies live in Y.Docs,
  * never in this reactive store.
  */
 export interface WorkspaceState {
@@ -155,6 +155,14 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
     selection: { kind: 'system', id: 'system_all' },
     retentionDays: DEFAULT_RETENTION_DAYS,
   });
+  /**
+   * Solid 2 applies store writes at the next microtask; the actions below read state right after
+   * writing it (and so do their callers), so each write is applied at once.
+   */
+  const update = (write: (draft: WorkspaceState) => void): void => {
+    setState(write);
+    flush();
+  };
 
   const folderView = async (folder: Folder): Promise<FolderView> => ({
     id: folder.id,
@@ -167,18 +175,27 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
   });
 
   const putNote = (note: Note): void => {
-    // A note new to the store has no view yet, whatever the record type says.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    setState('notes', note.id, (existing) => noteView(note, existing?.title));
+    // A note new to the store has no view yet.
+    update((s) => {
+      s.notes[note.id] = noteView(note, s.notes[note.id]?.title);
+    });
   };
 
+  const setNoteTitle = (noteId: NoteId, title: string | null): void =>
+    update((s) => {
+      const note = s.notes[noteId];
+      if (note) note.title = title;
+    });
+  const setActiveTab = (index: number): void =>
+    update((s) => {
+      s.activeTabIndex = index;
+    });
+
   function addTab(noteId: NoteId, untitled: boolean): void {
-    setState(
-      produce((s) => {
-        s.tabs.push({ noteId, untitledNumber: untitled ? nextUntitledNumber(s.tabs) : null });
-        s.activeTabIndex = s.tabs.length - 1;
-      }),
-    );
+    update((s) => {
+      s.tabs.push({ noteId, untitledNumber: untitled ? nextUntitledNumber(s.tabs) : null });
+      s.activeTabIndex = s.tabs.length - 1;
+    });
   }
 
   async function readAll() {
@@ -221,7 +238,12 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
     revision++;
     const notes: Record<NoteId, NoteView> = {};
     for (const note of read.records) notes[note.id] = noteView(note, state.notes[note.id]?.title);
-    setState({ categories: read.categoryViews, folders: read.folderViews, notes, retentionDays: read.retentionDays });
+    update((s) => {
+      s.categories = read.categoryViews;
+      s.folders = read.folderViews;
+      s.notes = notes;
+      s.retentionDays = read.retentionDays;
+    });
     dropTabsOfMissingNotes();
   }
 
@@ -231,7 +253,11 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
     const tabs = state.tabs.filter((t) => state.notes[t.noteId] !== undefined);
     if (tabs.length === state.tabs.length) return;
     const kept = tabs.findIndex((t) => t.noteId === active);
-    setState({ tabs, activeTabIndex: kept >= 0 ? kept : Math.min(state.activeTabIndex, tabs.length - 1) });
+    const activeTabIndex = kept >= 0 ? kept : Math.min(state.activeTabIndex, tabs.length - 1);
+    update((s) => {
+      s.tabs = tabs;
+      s.activeTabIndex = activeTabIndex;
+    });
   }
 
   /** Folder archive and trash cascade through whole subtrees, so state is reloaded afterwards. */
@@ -309,7 +335,9 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
       if (trimmed === '') return Promise.resolve(err('ERR_INVALID_TRANSITION', 'Folder names cannot be empty.'));
       return change(async () => {
         await storage.renameFolder(id, await names.encrypt(trimmed));
-        setState('folders', (f) => f.id === id, 'name', trimmed);
+        update((s) => {
+          for (const folder of s.folders) if (folder.id === id) folder.name = trimmed;
+        });
       });
     },
 
@@ -321,14 +349,11 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
       return change(async () => {
         await storage.purgeNote(noteId);
         reportPurged([], [noteId]);
-        setState(
-          'notes',
-          produce((notes) => {
-            // Notes are a record keyed by id.
-            // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-            delete notes[noteId];
-          }),
-        );
+        update((s) => {
+          // Notes are a record keyed by id.
+          // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+          delete s.notes[noteId];
+        });
         dropTabsOfMissingNotes();
       });
     },
@@ -339,7 +364,7 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
         if (state.notes[noteId]?.title !== undefined) return;
         const content = await storage.getNoteContent(noteId);
         const title = content ? await names.decrypt(content.titleCiphertext) : null;
-        setState('notes', noteId, 'title', title === '' ? null : title);
+        setNoteTitle(noteId, title === '' ? null : title);
       });
     },
 
@@ -355,18 +380,21 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
           const title = content ? await names.decrypt(content.titleCiphertext) : null;
           // The note may have been purged while its title was decrypting.
           // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-          if (state.notes[noteId]) setState('notes', noteId, 'title', title === '' ? null : title);
+          if (state.notes[noteId]) setNoteTitle(noteId, title === '' ? null : title);
         }
       });
     },
 
     /** Called by the editor when line 1 changes (BR-NOTE-03). Persisting it is the content pipeline's job. */
     setTitle(noteId: NoteId, title: string | null): void {
-      if (state.notes[noteId]) setState('notes', noteId, 'title', title);
+      const note = state.notes[noteId];
+      if (note && note.title !== title) setNoteTitle(noteId, title);
     },
 
     select(selection: Selection): void {
-      setState('selection', selection);
+      update((s) => {
+        s.selection = selection;
+      });
     },
 
     /** BR-NOTE-01: a new tab is an ephemeral scratchpad, persisted immediately without a dialog. */
@@ -380,12 +408,12 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
 
     openNote(noteId: NoteId): void {
       const index = state.tabs.findIndex((t) => t.noteId === noteId);
-      if (index >= 0) setState('activeTabIndex', index);
+      if (index >= 0) setActiveTab(index);
       else addTab(noteId, state.notes[noteId]?.isEphemeral ?? false);
     },
 
     activateTab(index: number): void {
-      if (index >= 0 && index < state.tabs.length) setState('activeTabIndex', index);
+      if (index >= 0 && index < state.tabs.length) setActiveTab(index);
     },
 
     /** Closing an empty, unmodified scratchpad deletes it without trashing (SPEC §3). */
@@ -395,35 +423,28 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
         if (!tab) return;
         if (isEmptyAndUnmodified && state.notes[tab.noteId]?.isEphemeral && state.notes[tab.noteId]?.deletedAt === null) {
           await storage.discardEphemeralNote(tab.noteId);
-          setState(
-            'notes',
-            produce((notes) => {
-              // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-              delete notes[tab.noteId];
-            }),
-          );
+          update((s) => {
+            // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+            delete s.notes[tab.noteId];
+          });
         }
-        setState(
-          produce((s) => {
-            s.tabs.splice(index, 1);
-            if (s.tabs.length === 0) s.activeTabIndex = -1;
-            else if (index < s.activeTabIndex || s.activeTabIndex >= s.tabs.length) s.activeTabIndex--;
-          }),
-        );
+        update((s) => {
+          s.tabs.splice(index, 1);
+          if (s.tabs.length === 0) s.activeTabIndex = -1;
+          else if (index < s.activeTabIndex || s.activeTabIndex >= s.tabs.length) s.activeTabIndex--;
+        });
       });
     },
 
     /** Drag-reorders tabs, keeping the same tab active. */
     moveTab(from: number, to: number): void {
       if (from === to || !state.tabs[from] || to < 0 || to >= state.tabs.length) return;
-      setState(
-        produce((s) => {
-          const active = s.tabs[s.activeTabIndex];
-          const [moved] = s.tabs.splice(from, 1);
-          if (moved) s.tabs.splice(to, 0, moved);
-          s.activeTabIndex = active ? s.tabs.indexOf(active) : -1;
-        }),
-      );
+      const active = state.tabs[state.activeTabIndex]?.noteId;
+      update((s) => {
+        const [moved] = s.tabs.splice(from, 1);
+        if (moved) s.tabs.splice(to, 0, moved);
+        s.activeTabIndex = s.tabs.findIndex((t) => t.noteId === active);
+      });
     },
 
     createCategory(name: string): Promise<Result<void>> {
@@ -434,7 +455,9 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
       if (!valid.ok) return Promise.resolve(valid);
       return change(async () => {
         const category = await storage.createCategory(newId() as CategoryId, await names.encrypt(valid.value));
-        setState('categories', (list) => [...list, { id: category.id, name: valid.value, sortOrder: category.sortOrder }]);
+        update((s) => {
+          s.categories.push({ id: category.id, name: valid.value, sortOrder: category.sortOrder });
+        });
       });
     },
 
@@ -446,7 +469,9 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
       if (!valid.ok) return Promise.resolve(valid);
       return change(async () => {
         await storage.renameCategory(id, await names.encrypt(valid.value));
-        setState('categories', (c) => c.id === id, 'name', valid.value);
+        update((s) => {
+          for (const category of s.categories) if (category.id === id) category.name = valid.value;
+        });
       });
     },
 
@@ -455,7 +480,9 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
       return cascade(async () => {
         await storage.deleteCategory(id);
         if (state.selection.kind === 'category' && state.selection.id === id) {
-          setState('selection', { kind: 'system', id: 'system_all' });
+          update((s) => {
+            s.selection = { kind: 'system', id: 'system_all' };
+          });
         }
       });
     },
@@ -471,7 +498,9 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
           nameCiphertext: await names.encrypt(trimmed),
         });
         const view = await folderView(folder);
-        setState('folders', (list) => [...list, view]);
+        update((s) => {
+          s.folders.push(view);
+        });
       });
     },
 
@@ -490,7 +519,9 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
       if (!valid.ok) return Promise.resolve(valid);
       return change(async () => {
         const moved = await storage.moveFolder(id, newParentId);
-        setState('folders', (f) => f.id === id, 'parentId', moved.parentId);
+        update((s) => {
+          for (const folder of s.folders) if (folder.id === id) folder.parentId = moved.parentId;
+        });
       });
     },
 

@@ -1,5 +1,5 @@
-import { createSignal, Show, type JSX } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { createSignal, Show } from 'solid-js';
+import { type JSX, Portal } from '@solidjs/web';
 import { MIN_EXPORT_PASSWORD_LENGTH } from '../export/exportNotes.js';
 import type { ExportScope } from '../export/exportPlan.js';
 import { useSaveFile } from '../export/saveFile.js';

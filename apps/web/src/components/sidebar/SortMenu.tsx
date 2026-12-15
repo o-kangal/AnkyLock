@@ -1,10 +1,12 @@
-import { createSignal, For, Show, type JSX } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { SortPreference } from '../../preferences/devicePreferences.js';
 import { TOUCH_TARGET_PX, useNarrowScreen } from '../../layout/screen.js';
 import { Popover } from '../Popover.jsx';
 import { t, type MessageKey } from '../../i18n/index.js';
 import type { SortKey } from './treeRows.js';
 import { tokens } from './styles.js';
+import { ariaBool } from '../aria.js';
 
 const CHOICES: readonly { readonly key: SortKey; readonly label: MessageKey }[] = [
   { key: 'modified', label: 'sort.modified' },
@@ -63,7 +65,7 @@ export function SortMenu(props: { readonly sort: SortPreference }): JSX.Element 
                 <button
                   type="button"
                   role="menuitemradio"
-                  aria-checked={props.sort.order().key === choice.key}
+                  aria-checked={ariaBool(props.sort.order().key === choice.key)}
                   style={itemStyle()}
                   onClick={() => {
                     props.sort.set({ ...props.sort.order(), key: choice.key });
@@ -79,7 +81,7 @@ export function SortMenu(props: { readonly sort: SortPreference }): JSX.Element 
             <button
               type="button"
               role="menuitemcheckbox"
-              aria-checked={props.sort.order().reversed}
+              aria-checked={ariaBool(props.sort.order().reversed)}
               style={itemStyle()}
               onClick={() => {
                 props.sort.set({ ...props.sort.order(), reversed: !props.sort.order().reversed });

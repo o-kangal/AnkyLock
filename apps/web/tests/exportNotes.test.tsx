@@ -1,5 +1,5 @@
 import { TextWriter, Uint8ArrayReader, ZipReader, type FileEntry } from '@zip.js/zip.js';
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { CategoryId, FolderId, NoteId } from '@ankylock/core';
 import { TEXT_FIELD } from '@ankylock/sync';

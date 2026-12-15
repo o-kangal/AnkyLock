@@ -1,4 +1,4 @@
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vitest/config';
 
 // Resolve workspace packages to their TypeScript sources, not to possibly stale dist builds.

@@ -1,4 +1,4 @@
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { formatKeys, shortcutLabel, workspaceCommand } from '../src/keyboard/shortcuts.js';
 import { shortcutGuide } from '../src/keyboard/shortcutGuide.js';

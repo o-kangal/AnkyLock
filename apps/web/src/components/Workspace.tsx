@@ -1,4 +1,5 @@
-import { createEffect, createSignal, on, onCleanup, onMount, Show, untrack, type JSX } from 'solid-js';
+import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type * as Y from 'yjs';
 import type { NoteId } from '@ankylock/core';
 import { CodeMirrorView, type SearchLabels } from '@ankylock/editor';
@@ -56,7 +57,9 @@ export function Workspace(props: {
   readonly openLink?: (url: string) => void;
   readonly about: AboutInfo | null;
 }): JSX.Element {
-  // The open vault's store; the workspace is remounted for another vault.
+  // The runtime is the app's for its lifetime, and the open vault's store; the workspace is
+  // remounted for another vault.
+  const runtime = untrack(() => props.runtime);
   const store = untrack(() => props.runtime.store);
   const theme = useTheme();
   const wrap = createWordWrapPreference();
@@ -71,31 +74,32 @@ export function Workspace(props: {
   const activeId = (): NoteId | undefined => store.state.tabs[store.state.activeTabIndex]?.noteId;
   const [doc, setDoc] = createSignal<{ readonly id: NoteId; readonly doc: Y.Doc } | null>(null);
 
-  createEffect(
-    on(activeId, (id) => {
-      if (id === undefined) {
-        setDoc(null);
-        return;
-      }
-      let current = true;
-      onCleanup(() => {
-        current = false;
-      });
-      void props.runtime.openDoc(id).then((opened) => {
-        if (current) setDoc({ id, doc: opened });
-      });
-    }),
-  );
+  createEffect(activeId, (id) => {
+    if (id === undefined) {
+      setDoc(null);
+      return;
+    }
+    let current = true;
+    void runtime.openDoc(id).then((opened) => {
+      if (current) setDoc({ id, doc: opened });
+    });
+    return () => {
+      current = false;
+    };
+  });
 
   // Docs follow tabs: a closed or purged tab releases its doc after saving pending edits.
-  createEffect(on(() => store.state.tabs.map((t) => t.noteId), (ids) => void props.runtime.retainDocs(ids)));
+  createEffect(
+    () => store.state.tabs.map((t) => t.noteId),
+    (ids) => void runtime.retainDocs(ids),
+  );
 
   const closeTab = (index: number): void => {
     const tab = store.state.tabs[index];
     if (tab) void store.closeTab(index, props.runtime.isEmptyAndUnmodified(tab.noteId));
   };
 
-  onMount(() => {
+  onSettled(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape' && drawer()) {
         setDrawer(false);
@@ -117,12 +121,24 @@ export function Workspace(props: {
       event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);
-    onCleanup(() => window.removeEventListener('keydown', onKeyDown));
+    return () => window.removeEventListener('keydown', onKeyDown);
   });
 
   // Opening a note is what the drawer is for; it also closes when the screen widens.
-  createEffect(on(activeId, () => setDrawer(false), { defer: true }));
-  createEffect(on(narrow, (isNarrow) => !isNarrow && setDrawer(false), { defer: true }));
+  createEffect(
+    activeId,
+    () => {
+      setDrawer(false);
+    },
+    { defer: true },
+  );
+  createEffect(
+    narrow,
+    (isNarrow) => {
+      if (!isNarrow) setDrawer(false);
+    },
+    { defer: true },
+  );
 
   /** The sidebar stays mounted (its tree keeps its state); on narrow screens it slides in and out. */
   const sidebarStyle = (): JSX.CSSProperties =>
@@ -143,7 +159,7 @@ export function Workspace(props: {
       : { 'min-width': '0' };
 
   return (
-    <ExportContext.Provider value={(scope, label) => setExporting({ scope, label })}>
+    <ExportContext value={(scope, label) => setExporting({ scope, label })}>
       <div style={{ display: 'flex', 'flex-direction': 'column', height: '100%', font: tokens.font }}>
         {/* The single row takes exactly the space above the status bar; content scrolls inside it. */}
         <div
@@ -251,6 +267,6 @@ export function Workspace(props: {
       <Show when={exporting()}>
         {(open) => <ExportDialog runtime={props.runtime} scope={open().scope} label={open().label} onClose={() => setExporting(null)} />}
       </Show>
-    </ExportContext.Provider>
+    </ExportContext>
   );
 }

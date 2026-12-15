@@ -23,5 +23,5 @@ export const useSaveFile = (): SaveFile => useContext(SaveFileContext);
 
 /** Opens the export dialog for a note, a folder or the vault; provided by the workspace. */
 export type OpenExport = (scope: ExportScope, label: string) => void;
-export const ExportContext = createContext<OpenExport>();
-export const useExport = (): OpenExport | undefined => useContext(ExportContext);
+export const ExportContext = createContext<OpenExport | null>(null);
+export const useExport = (): OpenExport | null => useContext(ExportContext);

@@ -1,4 +1,5 @@
-import { createSignal, onCleanup, type JSX } from 'solid-js';
+import { createSignal, onCleanup } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { checkServiceWorkerUpdate, type AboutInfo, type UpdateCheck } from './about/about.js';
 import { createWorkerSealer } from '@ankylock/crypto';
 import CryptoWorker from '@ankylock/crypto/worker?worker';

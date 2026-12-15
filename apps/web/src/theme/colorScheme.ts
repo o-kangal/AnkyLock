@@ -146,7 +146,8 @@ export function createThemePreference(
   };
 }
 
-export const ThemeContext = createContext<ThemePreference>();
+/** Optional: VaultSettings works without it in tests; Solid 2 needs the explicit empty default. */
+export const ThemeContext = createContext<ThemePreference | null>(null);
 
 export function useTheme(): ThemePreference {
   const theme = useContext(ThemeContext);

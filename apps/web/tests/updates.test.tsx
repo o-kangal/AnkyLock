@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
+import { createSignal, flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { describe, expect, it, vi } from 'vitest';
 import { UpdateBanner, type PendingUpdate } from '../src/pwa/UpdateBanner.jsx';
 import { watchForUpdates, type ContainerLike, type RegistrationLike, type WorkerLike } from '../src/pwa/updates.js';
@@ -121,6 +121,7 @@ describe('UpdateBanner', () => {
     expect(banner.root.textContent).toBe('');
 
     setUpdate({ message: 'A new version of AnkyLock is available.', action: 'Reload', busy: 'Saving…', apply: async () => void runs.push('apply') });
+    flush();
     expect(banner.root.textContent).toContain('A new version of AnkyLock is available.');
     banner.button().click();
     expect(banner.button().textContent).toBe('Saving…');

@@ -1,4 +1,5 @@
-import { createSignal, type Accessor, type JSX } from 'solid-js';
+import { createSignal, type Accessor } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { TOUCH_TARGET_PX } from '../../layout/screen.js';
 import { colorVar, type ThemeColors } from '../../theme/colorScheme.js';
 import { BRAND_FAMILY, UI_FAMILY, UI_WEIGHT_VAR } from '../../theme/fonts.js';

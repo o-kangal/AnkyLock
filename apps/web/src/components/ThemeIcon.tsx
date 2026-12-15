@@ -1,4 +1,5 @@
-import { Match, Switch, type JSX } from 'solid-js';
+import { Match, Switch } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { t, type MessageKey } from '../i18n/index.js';
 import type { ThemeChoice } from '../theme/colorScheme.js';
 

@@ -1,4 +1,5 @@
-import { createMemo, createSignal, For, onCleanup, onMount, untrack, type JSX } from 'solid-js';
+import { createMemo, createSignal, For, onSettled, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface VirtualListProps<T> {
   readonly items: readonly T[];
@@ -20,14 +21,14 @@ export function VirtualList<T>(props: VirtualListProps<T>): JSX.Element {
   const [scrollTop, setScrollTop] = createSignal(0);
   const [height, setHeight] = createSignal(untrack(() => props.fallbackHeight) ?? 600);
 
-  onMount(() => {
+  onSettled(() => {
     if (scroller.clientHeight > 0) setHeight(scroller.clientHeight);
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => {
       if (scroller.clientHeight > 0) setHeight(scroller.clientHeight);
     });
     observer.observe(scroller);
-    onCleanup(() => observer.disconnect());
+    return () => observer.disconnect();
   });
 
   const indices = createMemo(() => {

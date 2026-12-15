@@ -29,7 +29,6 @@
     "overrides": {
       "miniflare>undici": "7.30.5",
       "miniflare>ws": "8.23.1",
-      "seroval": "1.6.12",
       "minimatch": "11.0.10",
       "semver@6": "6.3.2"
     }

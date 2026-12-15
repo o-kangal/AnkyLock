@@ -18,16 +18,17 @@
     "@ankylock/storage": "workspace:*",
     "@ankylock/sync": "workspace:*",
     "@ankylock/web": "workspace:*",
+    "@solidjs/web": "2.0.5",
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-process": "2.4.0",
     "@tauri-apps/plugin-updater": "2.14.1",
-    "solid-js": "1.9.17"
+    "solid-js": "2.0.5"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
     "@tauri-apps/cli": "2.13.0",
     "typescript": "6.0.3",
     "vite": "8.4.1",
-    "vite-plugin-solid": "2.11.17",
     "vitest": "5.1.2"
   }
 }

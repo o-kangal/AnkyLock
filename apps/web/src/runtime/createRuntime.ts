@@ -1,4 +1,4 @@
-import { batch, createSignal, type Accessor } from 'solid-js';
+import { createSignal, flush, type Accessor } from 'solid-js';
 import type * as Y from 'yjs';
 import { TRASHED_READ_ONLY_MESSAGE, err, normalizeNoteName, ok, type Ciphertext, type EpochMs, type NoteId, type Result, type VaultId } from '@ankylock/core';
 import {
@@ -296,17 +296,28 @@ export function createRuntime(options: RuntimeOptions): Runtime {
   const persisters = new Map<NoteId, DocPersister>();
   const opening = new Map<NoteId, Promise<Y.Doc>>();
   const edited = new Set<NoteId>();
+  /**
+   * Solid 2 applies signal writes at the next microtask. The runtime reads its state right after
+   * writing it (unlocking checks `status()` to start sync), so its writes go through here and
+   * apply at once.
+   */
+  const now = (write: () => void): void => {
+    write();
+    flush();
+  };
   const [status, setVaultStatus] = createSignal<VaultStatus>('loading');
   const [logoFace, setLogoFace] = createSignal<LogoFace>(DEFAULT_LOGO_FACE);
   const random = options.random ?? Math.random;
   // Together, so whatever appears with the new status (the vault picker) sees the new face.
   const setStatus = (next: VaultStatus): void =>
-    batch(() => {
+    now(() => {
       setVaultStatus(next);
       setLogoFace((face) => nextLogoFace(face, next === 'unlocked', random));
     });
-  const [vaultList, setVaultList] = createSignal<readonly VaultEntry[]>([]);
-  const [vaultName, setVaultName] = createSignal<string | null>(null);
+  const [vaultList, writeVaultList] = createSignal<readonly VaultEntry[]>([]);
+  const setVaultList = (list: readonly VaultEntry[]): void => now(() => writeVaultList(list));
+  const [vaultName, writeVaultName] = createSignal<string | null>(null);
+  const setVaultName = (name: string | null): void => now(() => writeVaultName(name));
   const [syncStatus, setSyncStatus] = createSignal<SyncStatus>({
     auth: auth ? auth.state().kind : 'unavailable',
     mode: 'off',
@@ -318,7 +329,7 @@ export function createRuntime(options: RuntimeOptions): Runtime {
     onDrive: false,
   });
   const updateSync = (patch: Partial<SyncStatus>): void => {
-    setSyncStatus((current) => ({ ...current, ...patch }));
+    now(() => setSyncStatus((current) => ({ ...current, ...patch })));
   };
   let retention: RetentionWorker | null = null;
 

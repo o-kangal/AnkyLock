@@ -1,4 +1,4 @@
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { VaultId } from '@ankylock/core';
 import { createAuthSession, type SocketLike } from '@ankylock/sync';

@@ -2,7 +2,7 @@
 // Each package runs `eslint .`; this file is found from there.
 import { builtinModules } from 'node:module';
 import js from '@eslint/js';
-import solid from 'eslint-plugin-solid/configs/typescript';
+import solid from 'eslint-plugin-solid/configs/v2';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -39,8 +39,8 @@ export default tseslint.config(
   {
     files: ['**/*.tsx'],
     ...solid,
-    // Refs are assigned by Solid through `ref={...}`; TypeScript's definite assignment covers the rest.
-    rules: { ...solid.rules, 'no-unassigned-vars': 'off' },
+    // TypeScript resolves names and checks JSX namespaces itself (as in the plugin's TypeScript config).
+    rules: { ...solid.rules, 'solid/jsx-no-undef': ['error', { typescriptEnabled: true }], 'solid/no-unknown-namespaces': 'off' },
   },
   {
     files: ['**/tests/**', '**/*.test.ts', '**/*.test.tsx'],

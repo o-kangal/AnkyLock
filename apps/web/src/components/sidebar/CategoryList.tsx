@@ -1,4 +1,5 @@
-import { createSignal, For, Show, type JSX } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { SYSTEM_ALL, SYSTEM_ARCHIVE, SYSTEM_TRASH, SYSTEM_UNCATEGORIZED, type SystemCategoryId } from '@ankylock/core';
 import type { DragDropManager } from '../../dnd/dragDropManager.js';
 import type { MenuTarget } from './ContextMenu.jsx';
@@ -7,6 +8,7 @@ import { touchSized, useNarrowScreen } from '../../layout/screen.js';
 import { longPress } from './rowMenu.jsx';
 import { errorText, t } from '../../i18n/index.js';
 import { createHover, fieldStyle, itemRowHeight, itemStyle, tokens, type ItemState } from './styles.js';
+import { ariaBool } from '../aria.js';
 
 const SYSTEM_CATEGORY_KEYS = {
   [SYSTEM_ALL]: 'sidebar.allNotes',
@@ -57,7 +59,7 @@ export function CategoryList(props: CategoryListProps): JSX.Element {
             <div
               {...hover}
               role="button"
-              aria-pressed={isSelected(props.store.state.selection, 'system', id)}
+              aria-pressed={ariaBool(isSelected(props.store.state.selection, 'system', id))}
               style={style({ active: isSelected(props.store.state.selection, 'system', id), hovered: hovered() })}
               onClick={() => props.store.select({ kind: 'system', id })}
             >
@@ -75,7 +77,7 @@ export function CategoryList(props: CategoryListProps): JSX.Element {
               {...longPress((event) => props.onItemMenu?.(event, { kind: 'category', id: category.id }))}
               {...hover}
               role="button"
-              aria-pressed={isSelected(props.store.state.selection, 'category', category.id)}
+              aria-pressed={ariaBool(isSelected(props.store.state.selection, 'category', category.id))}
               style={style({ active: isSelected(props.store.state.selection, 'category', category.id), hovered: hovered() })}
               onClick={() => props.store.select({ kind: 'category', id: category.id })}
               onContextMenu={(event) => {

@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
+import { createSignal, flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EpochMs } from '@ankylock/core';
 import { SyncStatusBar } from '../src/components/SyncStatusBar.jsx';
@@ -19,7 +19,12 @@ const SIGNED_IN: SyncStatus = {
 
 /** Just what the status bar reads from a runtime; the status is driven by the test. */
 function fakeRuntime() {
-  const [status, setStatus] = createSignal<SyncStatus>(SIGNED_IN);
+  const [status, writeStatus] = createSignal<SyncStatus>(SIGNED_IN);
+  // Like the real runtime, a status change shows at once.
+  const setStatus = (next: SyncStatus): void => {
+    writeStatus(next);
+    flush();
+  };
   const runtime = {
     syncStatus: status,
     vaultName: () => 'Personal',

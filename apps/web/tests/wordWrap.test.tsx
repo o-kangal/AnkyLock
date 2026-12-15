@@ -1,5 +1,5 @@
-import { createRoot } from 'solid-js';
-import { render } from 'solid-js/web';
+import { createRoot, flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createWordWrapPreference } from '../src/preferences/devicePreferences.js';
 import { AnkyLockApp, createRuntime, workspaceCommand } from '../src/index.js';
@@ -24,9 +24,11 @@ describe('word wrap preference', () => {
     const storage = new MemoryStorage();
     const wide = preference(storage, false);
     wide.toggle();
+    flush();
     expect(wide.wordWrap()).toBe(true);
     expect(storage.items.get('ankylock.wordWrap')).toBe('on');
     preference(storage, true).toggle();
+    flush();
     expect(preference(storage, true).wordWrap()).toBe(false);
   });
 
@@ -34,6 +36,7 @@ describe('word wrap preference', () => {
     const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
     const wrap = createRoot(() => createWordWrapPreference(broken, () => false));
     wrap.toggle();
+    flush();
     expect(wrap.wordWrap()).toBe(true);
   });
 

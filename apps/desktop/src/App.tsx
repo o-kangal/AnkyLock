@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { createSignal, Match, onCleanup, onMount, Switch, type JSX } from 'solid-js';
+import { createSignal, Match, onCleanup, onSettled, Switch } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { bytesToBase64, createWorkerSealer } from '@ankylock/crypto';
 import CryptoWorker from '@ankylock/crypto/worker?worker';
 import { TauriVaultDirectory } from '@ankylock/storage';
@@ -50,7 +51,7 @@ export function App(): JSX.Element {
   const [update, setUpdate] = createSignal<PendingUpdate | null>(null);
   // Only the AppImage updates itself; .deb and .rpm installs point to their package instead.
   const [about, setAbout] = createSignal<AboutInfo | null>(null);
-  onMount(() => {
+  onSettled(() => {
     void findDesktopUpdate(() => runtime.flush()).then(setUpdate);
     desktopBuild()
       .then((build) =>

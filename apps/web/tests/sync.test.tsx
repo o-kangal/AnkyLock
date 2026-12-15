@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NoteId, VaultId } from '@ankylock/core';
 import { TEXT_FIELD, createAuthSession, type SocketLike } from '@ankylock/sync';

@@ -1,4 +1,5 @@
-import { onMount, Show, type JSX } from 'solid-js';
+import { onSettled, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { DragDropManager, DragItem } from '../../dnd/dragDropManager.js';
 import type { NoteView, WorkspaceStore } from '../../stores/workspaceStore.js';
 import { useNarrowScreen } from '../../layout/screen.js';
@@ -16,7 +17,7 @@ export interface NoteItemProps {
 
 /** One note row. Its title is decrypted lazily when the (virtualized) row first renders. */
 export function NoteItem(props: NoteItemProps): JSX.Element {
-  onMount(() => {
+  onSettled(() => {
     if (props.note.title === undefined) void props.store.loadTitle(props.note.id);
   });
 
