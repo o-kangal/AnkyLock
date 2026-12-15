@@ -1103,6 +1103,27 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 pnpm install --frozen-lockfile && pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
 ```
 
+### Task 15c: About AnkyLock (Version and Update Check)
+- **Type:** Frontend/Desktop
+- **Read-Only Context Files:** `apps/desktop/src/updates.ts`, `apps/desktop/src-tauri/src/main.rs` (where the updater is registered for AppImages only), `apps/web/src/App.tsx` (ServiceWorker update), `apps/web/src/components/{SyncStatusBar.tsx,ShortcutGuide.tsx,Popover.tsx}`, `apps/web/vite.config.ts`
+- **Target Files (Create/Modify):**
+  - an About dialog component in `apps/web/src/components/`, opened from a status bar button and from the shortcut guide
+  - `apps/desktop/src/updates.ts`, a typed IPC command that tells whether the app runs as an AppImage
+  - `apps/web/vite.config.ts` (build-time version and commit)
+  - `apps/web/src/i18n/{en,tr}.ts`
+  - component and update-check tests in `apps/web/tests/` and `apps/desktop/tests/`
+- **Step-by-Step Instructions:**
+  1. Neither app shows its version today; the only place it appears is the update prompt. Add an About dialog, opened from a status bar button and from the shortcut guide (F1), closed with Escape.
+  2. It shows the logo and name, the version, the license (AGPL-3.0-or-later) and links to the source code, the release notes, the third-party notices, and the privacy and terms pages on ankylock.com.
+  3. Version: the desktop app reads its own version from Tauri (`tauri.conf.json`) and says how it was installed (AppImage, .deb or .rpm). The web app deploys from `main` rather than from release tags, so it shows the short commit and build date, injected at build time.
+  4. A "Check for updates" button with clear states: checking, up to date, a newer version (with the install or reload action the update prompt already offers), and failed or offline. The AppImage checks with the updater on demand (reuse `findDesktopUpdate`). The .deb and .rpm builds have no updater: they say that updates come from the package or the download page and link to it. The web app asks its ServiceWorker registration for an update.
+  5. All strings in English and Turkish through the locale dictionaries; 40 px touch targets on narrow screens; no new global CSS.
+  6. Test the dialog's content per platform, each update state (with a fake `UpdaterApi` and a fake ServiceWorker registration), the .deb/.rpm message and the injected web version.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && cargo clippy --workspace --all-targets && cargo test --workspace
+```
+
 ---
 
 ## Later (Not Planned Yet)
@@ -1178,5 +1199,6 @@ Task 1 (Workspace & Config)
                                                                    └──► Task 14a (Uncategorized View, 0.2.3)
                                                                            └──► Task 14b (Sidebar Name Filter, 0.2.3)
                                                                                    ├──► Task 15a (Migrate to Solid 2)
-                                                                                   └──► Task 15b (Move to pnpm 12)
+                                                                                   ├──► Task 15b (Move to pnpm 12)
+                                                                                   └──► Task 15c (About AnkyLock)
 ``` 
