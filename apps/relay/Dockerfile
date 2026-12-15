@@ -1,6 +1,6 @@
 # The relay as a small container. Build from the repository root (the Cargo workspace):
 #   docker build -f apps/relay/Dockerfile -t ankylock-relay .
-FROM rust:1.99-slim-trixie AS build
+FROM rust:1.100-slim-trixie AS build
 RUN apt-get update \
     && apt-get install -y --no-install-recommends pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*

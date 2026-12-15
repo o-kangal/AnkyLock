@@ -9,7 +9,8 @@ describe('editor theme', () => {
     const scroller = getComputedStyle(view.scrollDOM);
     expect(scroller.fontFamily).toContain('JetBrains Mono Variable');
     expect(scroller.fontFamily).toContain('monospace');
-    expect(scroller.lineHeight).toBe('1.6');
+    // jsdom 31 resolves the unitless line height against the 14 px font: 14 x 1.6 = 22.4 px.
+    expect(scroller.lineHeight).toBe('22.4px');
     expect(scroller.getPropertyValue('font-variant-ligatures')).toBe('none');
     expect(getComputedStyle(view.dom).fontSize).toBe('14px');
     view.destroy();
