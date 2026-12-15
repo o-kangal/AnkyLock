@@ -1,6 +1,7 @@
-import { language } from '@codemirror/language';
+import { ensureSyntaxTree, language } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import { classHighlighter, highlightTree } from '@lezer/highlight';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { TEXT_FIELD, setNoteName } from '@ankylock/sync';
@@ -88,5 +89,25 @@ describe('noteLanguage', () => {
     expect(languageOf(view)).toBeNull();
     view.dispatch({ changes: { from: 0, insert: '#!/bin/sh\n' } });
     await vi.waitFor(() => expect(languageOf(view)).toBe('shell'));
+  });
+});
+
+describe('highlighting', () => {
+  // Two copies of @lezer/common in the lockfile once broke Markdown highlighting (`tags is not
+  // iterable`) while JavaScript still worked: highlight a few grammars end to end.
+  it.each([
+    ['notes.md', '# Title\n\n**bold** and `code`\n'],
+    ['app.js', 'let a = 5;'],
+    ['data.json', '{"a": 1}'],
+    ['deploy.sh', 'echo "hi"'],
+  ])('highlights %s', async (name, text) => {
+    const support = await detectLanguage(name, '')?.load();
+    expect(support).toBeDefined();
+    const state = EditorState.create({ doc: text, extensions: support ?? [] });
+    const tree = ensureSyntaxTree(state, state.doc.length, 5000);
+    expect(tree).not.toBeNull();
+    const styles: string[] = [];
+    if (tree) highlightTree(tree, classHighlighter, (_from, _to, style) => styles.push(style));
+    expect(styles.length).toBeGreaterThan(0);
   });
 });
