@@ -264,7 +264,7 @@ mod tests {
     async fn rejects_garbage_and_non_rs256_tokens() {
         let (auth, _) = authenticator(Duration::from_secs(60));
         assert!(invalid(auth.authenticate("not-a-jwt").await));
-        let hs256 = encode(&Header::new(Algorithm::HS256), &valid_claims(), &EncodingKey::from_secret(b"s")).unwrap();
+        let hs256 = encode(&Header::new(Algorithm::HS256), &valid_claims(), &EncodingKey::from_secret(b"s").unwrap()).unwrap();
         assert!(invalid(auth.authenticate(&hs256).await));
     }
 

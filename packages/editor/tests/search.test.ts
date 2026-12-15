@@ -52,7 +52,7 @@ function editor(text: string, readOnly = false): { view: EditorView; doc: Y.Doc 
 
 /** Ctrl+F in the editor (jsdom is not macOS, so Mod is Ctrl); true when the editor handled it. */
 function ctrlF(view: EditorView): boolean {
-  const event = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, keyCode: 70, bubbles: true, cancelable: true });
+  const event = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true, cancelable: true });
   view.contentDOM.dispatchEvent(event);
   return event.defaultPrevented;
 }
