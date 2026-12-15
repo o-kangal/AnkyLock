@@ -2,7 +2,7 @@
 
 ## Plan Architecture & Prerequisites
 - Execution Strategy: Monorepo setup -> Core types & Crypto -> Storage adapters & SQLite migrations -> Sync relay & CRDT pipeline -> CodeMirror 6 UI & Tree -> Tauri integration & E2E verification.
-- Prerequisites: Node.js 20+, pnpm 9+, Rust 1.80+ with `wasm32-unknown-unknown` target, and native WebKit dependencies installed.
+- Prerequisites: Node.js 20+, pnpm 12+, Rust 1.80+ with `wasm32-unknown-unknown` target, and native WebKit dependencies installed.
 
 ---
 
@@ -1088,6 +1088,7 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 ```
 
 ### Task 15b: Move to pnpm 12
+- **Status:** ✅ Completed (2026-12-16)
 - **Type:** Tooling
 - **Read-Only Context Files:** the pnpm 11 and 12 release notes, `package.json`, `pnpm-workspace.yaml`, `.github/workflows/*.yml`, `.github/dependabot.yml`
 - **Target Files (Create/Modify):**

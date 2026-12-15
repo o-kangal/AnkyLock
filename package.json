@@ -3,10 +3,10 @@
   "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.34.6",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=26",
-    "pnpm": ">=9"
+    "pnpm": ">=12"
   },
   "scripts": {
     "typecheck": "pnpm -r run typecheck",
@@ -24,13 +24,5 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "wrangler": "4.171.0"
-  },
-  "pnpm": {
-    "overrides": {
-      "miniflare>undici": "7.30.5",
-      "miniflare>ws": "8.23.1",
-      "minimatch": "11.0.10",
-      "semver@6": "6.3.2"
-    }
   }
 }
