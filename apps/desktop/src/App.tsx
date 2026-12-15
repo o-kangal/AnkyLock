@@ -15,13 +15,14 @@ import {
   t,
   tokens,
   UpdateBanner,
+  type AboutInfo,
   type PendingUpdate,
 } from '@ankylock/web/workspace';
 import { guardWindowClose, type CloseState, type WindowCloseGuard } from './closeGuard.js';
 import { drawsWindowCorners, frameStyle, watchWindowFill } from './windowFrame.js';
 import { createTauriAuthTransport } from './googleAuthTransport.js';
 import { TitleBar } from './TitleBar.jsx';
-import { findDesktopUpdate } from './updates.js';
+import { checkDesktopUpdate, desktopBuild, findDesktopUpdate } from './updates.js';
 
 /**
  * Desktop composition: notes persist through Tauri IPC into one SQLite database per vault in the
@@ -47,8 +48,20 @@ export function App(): JSX.Element {
   const closeGuard = guardWindowClose(getCurrentWindow(), runtime, setClosing, CLOSE_BACKUP_WAIT_MS);
   // Checked once per launch; installing asks first (the banner) and saves notes before restarting.
   const [update, setUpdate] = createSignal<PendingUpdate | null>(null);
+  // Only the AppImage updates itself; .deb and .rpm installs point to their package instead.
+  const [about, setAbout] = createSignal<AboutInfo | null>(null);
   onMount(() => {
     void findDesktopUpdate(() => runtime.flush()).then(setUpdate);
+    desktopBuild()
+      .then((build) =>
+        setAbout({
+          build,
+          ...(build.install === 'appimage'
+            ? { checkForUpdates: () => checkDesktopUpdate(() => runtime.flush()) }
+            : {}),
+        }),
+      )
+      .catch((error: unknown) => console.error('Could not read the app version', error));
   });
   onCleanup(() => {
     closeGuard.dispose();
@@ -64,6 +77,7 @@ export function App(): JSX.Element {
         <AnkyLockApp
           runtime={runtime}
           platform="desktop"
+          about={about()}
           // The host checks the scheme again and hands the link to the system browser.
           openLink={(url) => void invoke('link_open', { url }).catch((error: unknown) => console.error(error))}
           // Native save dialog; the host writes the file where the user picks.

@@ -1104,6 +1104,7 @@ pnpm install --frozen-lockfile && pnpm -r run typecheck && pnpm -r run lint && p
 ```
 
 ### Task 15c: About AnkyLock (Version and Update Check)
+- **Status:** ✅ Completed (2026-12-16)
 - **Type:** Frontend/Desktop
 - **Read-Only Context Files:** `apps/desktop/src/updates.ts`, `apps/desktop/src-tauri/src/main.rs` (where the updater is registered for AppImages only), `apps/web/src/App.tsx` (ServiceWorker update), `apps/web/src/components/{SyncStatusBar.tsx,ShortcutGuide.tsx,Popover.tsx}`, `apps/web/vite.config.ts`
 - **Target Files (Create/Modify):**

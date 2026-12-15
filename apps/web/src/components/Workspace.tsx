@@ -11,6 +11,8 @@ import type { ExportScope } from '../export/exportPlan.js';
 import { ExportContext } from '../export/saveFile.js';
 import { ExportDialog } from './ExportDialog.jsx';
 import { ShortcutGuide } from './ShortcutGuide.jsx';
+import { AboutDialog } from './AboutDialog.jsx';
+import type { AboutInfo } from '../about/about.js';
 import { Sidebar } from './sidebar/Sidebar.jsx';
 import { SyncStatusBar } from './SyncStatusBar.jsx';
 import { tokens } from './sidebar/styles.js';
@@ -52,6 +54,7 @@ export function Workspace(props: {
   readonly platform: Platform;
   /** Opens an http(s) link from a note; the desktop app hands it to the system browser. */
   readonly openLink?: (url: string) => void;
+  readonly about: AboutInfo | null;
 }): JSX.Element {
   // The open vault's store; the workspace is remounted for another vault.
   const store = untrack(() => props.runtime.store);
@@ -63,6 +66,7 @@ export function Workspace(props: {
   const [filterRequests, setFilterRequests] = createSignal(0);
   const [exporting, setExporting] = createSignal<{ scope: ExportScope; label: string } | null>(null);
   const [guide, setGuide] = createSignal(false);
+  const [aboutOpen, setAboutOpen] = createSignal(false);
   const [searchRequests, setSearchRequests] = createSignal(0);
   const activeId = (): NoteId | undefined => store.state.tabs[store.state.activeTabIndex]?.noteId;
   const [doc, setDoc] = createSignal<{ readonly id: NoteId; readonly doc: Y.Doc } | null>(null);
@@ -216,11 +220,33 @@ export function Workspace(props: {
           wordWrap={{ on: wrap.wordWrap, toggle: () => wrap.toggle(), shortcut: shortcutLabel('toggle-wrap', props.platform) }}
           theme={theme}
           shortcuts={{ open: () => setGuide(true), shortcut: shortcutLabel('shortcut-guide', props.platform) }}
+          {...(props.about ? { onAbout: () => setAboutOpen(true) } : {})}
           compact={narrow()}
         />
       </div>
       <Show when={guide()}>
-        <ShortcutGuide platform={props.platform} onClose={() => setGuide(false)} />
+        <ShortcutGuide
+          platform={props.platform}
+          onClose={() => setGuide(false)}
+          {...(props.about
+            ? {
+                onAbout: () => {
+                  setGuide(false);
+                  setAboutOpen(true);
+                },
+              }
+            : {})}
+        />
+      </Show>
+      <Show when={aboutOpen() ? props.about : null}>
+        {(about) => (
+          <AboutDialog
+            about={about()}
+            logoFace={props.runtime.logoFace()}
+            openLink={(url) => (props.openLink ?? openInNewTab)(url)}
+            onClose={() => setAboutOpen(false)}
+          />
+        )}
       </Show>
       <Show when={exporting()}>
         {(open) => <ExportDialog runtime={props.runtime} scope={open().scope} label={open().label} onClose={() => setExporting(null)} />}

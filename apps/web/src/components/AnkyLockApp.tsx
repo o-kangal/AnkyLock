@@ -1,4 +1,5 @@
 import { createEffect, createSignal, Match, on, onCleanup, onMount, Switch, untrack, type Accessor, type JSX } from 'solid-js';
+import type { AboutInfo } from '../about/about.js';
 import type { Platform } from '../keyboard/shortcuts.js';
 import { createNarrowScreen, ScreenContext } from '../layout/screen.js';
 import type { Runtime } from '../runtime/createRuntime.js';
@@ -21,6 +22,8 @@ export function AnkyLockApp(props: {
   readonly saveFile?: SaveFile;
   /** How links in notes open; defaults to a new browser tab. */
   readonly openLink?: (url: string) => void;
+  /** Version and update check for the About dialog; null while the desktop host is asked. */
+  readonly about?: AboutInfo | null;
   /** Overrides the stored theme preference (tests). */
   readonly theme?: ThemePreference;
 }): JSX.Element {
@@ -59,7 +62,12 @@ export function AnkyLockApp(props: {
               <div style={{ display: 'grid', 'place-items': 'center', height: '100%', font: tokens.font }}>{t('common.loading')}</div>
             </Match>
             <Match when={screen() === 'unlocked' && props.runtime.status() === 'unlocked'}>
-              <Workspace runtime={props.runtime} platform={props.platform ?? 'web'} {...(props.openLink ? { openLink: props.openLink } : {})} />
+              <Workspace
+                runtime={props.runtime}
+                platform={props.platform ?? 'web'}
+                about={props.about ?? null}
+                {...(props.openLink ? { openLink: props.openLink } : {})}
+              />
             </Match>
             <Match when={screen() !== 'loading'}>
               <UnlockScreen runtime={props.runtime} />

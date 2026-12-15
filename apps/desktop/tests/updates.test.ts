@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { findDesktopUpdate, type UpdaterApi } from '../src/updates.js';
+import { checkDesktopUpdate, desktopBuild, findDesktopUpdate, type UpdaterApi } from '../src/updates.js';
 
 vi.mock('@tauri-apps/plugin-updater', () => ({ check: vi.fn() }));
 vi.mock('@tauri-apps/plugin-process', () => ({ relaunch: vi.fn() }));
+vi.mock('@tauri-apps/api/app', () => ({ getVersion: vi.fn() }));
+vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 
 function fakeUpdater(found: string | null | Error, steps: string[] = []): UpdaterApi {
   return {
@@ -42,5 +44,41 @@ describe('desktop updates', () => {
     const update = await findDesktopUpdate(async () => void steps.push('save'), failing);
     await expect(update?.apply()).rejects.toThrow('signature mismatch');
     expect(steps).toEqual(['save']);
+  });
+});
+
+describe('on-demand update check (About dialog)', () => {
+  it('reports up to date, a newer version, and a failed check', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    expect(await checkDesktopUpdate(async () => undefined, fakeUpdater(null))).toEqual({ kind: 'current' });
+    const found = await checkDesktopUpdate(async () => undefined, fakeUpdater('0.3.0'));
+    expect(found.kind === 'available' && found.update.message).toBe('AnkyLock 0.3.0 is available.');
+    expect(await checkDesktopUpdate(async () => undefined, fakeUpdater(new Error('Could not fetch a valid release JSON')))).toEqual({
+      kind: 'failed',
+    });
+  });
+
+  it('says offline when the system has no connection', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    expect(await checkDesktopUpdate(async () => undefined, fakeUpdater(new Error('error sending request')))).toEqual({ kind: 'offline' });
+    vi.restoreAllMocks();
+  });
+});
+
+describe('desktop build', () => {
+  it('reads the version and how the app was installed', async () => {
+    expect(await desktopBuild({ version: async () => '0.2.5', installKind: async () => 'deb' })).toEqual({
+      kind: 'desktop',
+      version: '0.2.5',
+      install: 'deb',
+    });
+  });
+
+  it('treats an unknown or failing install kind as other', async () => {
+    expect((await desktopBuild({ version: async () => '0.2.5', installKind: async () => 'pacman' })).install).toBe('other');
+    expect((await desktopBuild({ version: async () => '0.2.5', installKind: () => Promise.reject(new Error('denied')) })).install).toBe(
+      'other',
+    );
   });
 });

@@ -1,3 +1,4 @@
+pub mod app;
 pub mod categories;
 pub mod export;
 pub mod folders;

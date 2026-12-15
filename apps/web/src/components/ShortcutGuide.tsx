@@ -1,4 +1,4 @@
-import { For, type JSX } from 'solid-js';
+import { For, Show, type JSX } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { shortcutGuide } from '../keyboard/shortcutGuide.js';
 import { formatKeys, isApplePlatform, type Platform } from '../keyboard/shortcuts.js';
@@ -31,7 +31,12 @@ function Keys(props: { readonly keys: string; readonly apple: boolean }): JSX.El
 }
 
 /** Every keyboard shortcut, grouped (F1 or the status bar button); Escape or a click outside closes it. */
-export function ShortcutGuide(props: { readonly platform: Platform; readonly onClose: () => void }): JSX.Element {
+export function ShortcutGuide(props: {
+  readonly platform: Platform;
+  readonly onClose: () => void;
+  /** Opens the About dialog in place of the guide. */
+  readonly onAbout?: () => void;
+}): JSX.Element {
   const apple = isApplePlatform();
   return (
     <Portal>
@@ -64,7 +69,14 @@ export function ShortcutGuide(props: { readonly platform: Platform; readonly onC
           }}
         >
           <div style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'center', 'margin-bottom': '8px' }}>
-            <strong style={{ 'font-size': '15px' }}>{t('guide.title')}</strong>
+            <strong style={{ 'font-size': '15px', 'margin-right': 'auto' }}>{t('guide.title')}</strong>
+            <Show when={props.onAbout}>
+              {(open) => (
+                <button type="button" style={{ ...buttonStyle, font: tokens.font, 'margin-right': '8px' }} onClick={() => open()()}>
+                  {t('about.title')}
+                </button>
+              )}
+            </Show>
             <button
               type="button"
               ref={(el) => queueMicrotask(() => el.focus())}
