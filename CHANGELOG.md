@@ -2,6 +2,16 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
+## [0.2.5] - 2026-12-16
+
+### Added
+
+- An About dialog (the ⓘ button in the status bar, or the button in the keyboard shortcut guide) shows the app's version and its license, with links to the source code, the release notes, the third-party notices, and the privacy and terms pages. It checks for updates on demand: the AppImage installs a newer version after asking, and the web app reloads into it. `.deb` and `.rpm` installs point to their package manager and the download page. A click on the logo plays its lock and unlock animation.
+
+### Fixed
+
+- Markdown notes lost their syntax highlighting in 0.2.4, in the desktop app and on the web, while other languages kept theirs. The 0.2.4 dependency update had left two copies of a library the editor's highlighting depends on.
+
 ## [0.2.4] - 2026-12-15
 
 ### Fixed

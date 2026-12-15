@@ -1,4 +1,5 @@
 import { createSignal, onCleanup, type JSX } from 'solid-js';
+import { checkServiceWorkerUpdate, type AboutInfo, type UpdateCheck } from './about/about.js';
 import { createWorkerSealer } from '@ankylock/crypto';
 import CryptoWorker from '@ankylock/crypto/worker?worker';
 import { WebVaultDirectory } from '@ankylock/storage';
@@ -8,8 +9,9 @@ import { AnkyLockApp } from './components/AnkyLockApp.jsx';
 import { t } from './i18n/index.js';
 import { InstallBanner } from './pwa/InstallBanner.jsx';
 import { createInstallSuggestion } from './pwa/install.js';
-import { UpdateBanner } from './pwa/UpdateBanner.jsx';
+import { UpdateBanner, type PendingUpdate } from './pwa/UpdateBanner.jsx';
 import { watchForUpdates } from './pwa/updates.js';
+import { SKIP_WAITING } from './sw/cachePolicy.js';
 import { guardPageClose } from './runtime/closeGuard.js';
 import { createRuntime } from './runtime/createRuntime.js';
 import { buildRelayUrl } from './preferences/devicePreferences.js';
@@ -46,11 +48,23 @@ export function App(): JSX.Element {
     worker.terminate();
   });
 
+  /** Saves open notes, then lets the waiting worker take over; the page reloads when it does. */
+  const webUpdate = (activate: () => void): PendingUpdate => ({
+    message: t('update.available'),
+    action: t('update.reload'),
+    busy: t('update.saving'),
+    apply: async () => {
+      await runtime.flush();
+      activate();
+    },
+  });
+
   // Offline app shell (installable PWA). Skipped in dev so stale caches never hide code changes.
   const [activateUpdate, setActivateUpdate] = createSignal<(() => void) | null>(null);
+  let checkForUpdates: (() => Promise<UpdateCheck>) | undefined;
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    navigator.serviceWorker
-      .register('/sw.js')
+    const registered = navigator.serviceWorker.register('/sw.js');
+    registered
       .then((registration) =>
         watchForUpdates(navigator.serviceWorker, registration, (activate) => setActivateUpdate(() => activate), () => {
           // Edits were saved before activating (beforeReload); a reload is not leaving the app.
@@ -59,11 +73,17 @@ export function App(): JSX.Element {
         }),
       )
       .catch((error: unknown) => console.error('ServiceWorker registration failed', error));
+    checkForUpdates = async () =>
+      checkServiceWorkerUpdate(await registered, (worker) => webUpdate(() => worker.postMessage(SKIP_WAITING)));
   }
+  const about: AboutInfo = {
+    build: { kind: 'web', version: import.meta.env.ANKYLOCK_VERSION ?? '0.0.0' },
+    ...(checkForUpdates ? { checkForUpdates } : {}),
+  };
 
   return (
     <>
-      <AnkyLockApp runtime={runtime} />
+      <AnkyLockApp runtime={runtime} about={about} />
       {/* Asked once a vault is open, and never over a pending update. */}
       <InstallBanner
         suggestion={runtime.status() === 'unlocked' && activateUpdate() === null ? install.suggestion() : null}
@@ -73,17 +93,7 @@ export function App(): JSX.Element {
       <UpdateBanner
         update={(() => {
           const activate = activateUpdate();
-          return activate
-            ? {
-                message: t('update.available'),
-                action: t('update.reload'),
-                busy: t('update.saving'),
-                apply: async () => {
-                  await runtime.flush();
-                  activate();
-                },
-              }
-            : null;
+          return activate ? webUpdate(activate) : null;
         })()}
       />
     </>

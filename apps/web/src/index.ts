@@ -17,6 +17,7 @@ export { applyColorScheme, initialColorScheme } from './theme/colorScheme.js';
 export { shortcutLabel, workspaceCommand, type Platform, type WorkspaceCommand } from './keyboard/shortcuts.js';
 export { CLOSE_BACKUP_WAIT_MS } from './runtime/closeGuard.js';
 export { UpdateBanner, type PendingUpdate } from './pwa/UpdateBanner.jsx';
+export { failedCheck, type AboutInfo, type AppBuild, type InstallKind, type UpdateCheck } from './about/about.js';
 export { createRelayPreference, buildRelayUrl, parseRelayUrl } from './preferences/devicePreferences.js';
 export {
   createRuntime,

@@ -1,7 +1,8 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import solid from 'vite-plugin-solid';
 import { build, defaultClientConditions, defineConfig, loadEnv, type Plugin } from 'vite';
+import { parseAppVersion } from './buildInfo.js';
 import { cloudflareHeaders, contentSecurityPolicy } from './headers.js';
 
 const productionCsp = (csp: string): Plugin => ({
@@ -72,9 +73,12 @@ const pagesHeaders = (csp: string): Plugin => ({
 });
 
 export default defineConfig(({ mode }) => {
+  const version = parseAppVersion(readFileSync(new URL('../desktop/src-tauri/tauri.conf.json', import.meta.url), 'utf8'));
   const csp = contentSecurityPolicy(loadEnv(mode, new URL('.', import.meta.url).pathname)['VITE_RELAY_URL']);
   return {
     plugins: [solid(), productionCsp(csp), pagesHeaders(csp), serviceWorker()],
+    // Shown in the About dialog: the same version as the desktop app.
+    define: { 'import.meta.env.ANKYLOCK_VERSION': JSON.stringify(version) },
     // Workspace packages are consumed from their TypeScript sources via the @ankylock/source condition.
     resolve: { conditions: ['@ankylock/source', ...defaultClientConditions] },
     worker: { format: 'es' },

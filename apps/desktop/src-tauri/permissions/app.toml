@@ -1,0 +1,5 @@
+# Facts about this copy of the app, for the About dialog.
+[[set]]
+identifier = "app"
+description = "Tell how the app was installed (AppImage, .deb or .rpm)."
+permissions = ["allow-app-install-kind"]

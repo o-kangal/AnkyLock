@@ -1,6 +1,7 @@
 /// Every IPC command the frontend may call. Declaring them generates `allow-<command>`
 /// permissions; once an app manifest exists, Tauri only permits commands granted by a capability.
 const COMMANDS: &[&str] = &[
+    "app_install_kind",
     "category_list",
     "category_create",
     "category_rename",

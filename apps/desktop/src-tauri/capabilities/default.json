@@ -15,6 +15,7 @@
     "storage",
     "auth",
     "links",
+    "app",
     "export",
     "updater:default",
     "process:allow-restart"

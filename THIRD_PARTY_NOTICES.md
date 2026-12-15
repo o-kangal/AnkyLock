@@ -40,7 +40,7 @@ AnkyLock is licensed under the GNU Affero General Public License v3.0 or later (
 | @fontsource-variable/fredoka | 5.3.0 | OFL-1.1 | Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One) |
 | @fontsource-variable/jetbrains-mono | 5.3.0 | OFL-1.1 | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) |
 | @fontsource-variable/plus-jakarta-sans | 5.3.0 | OFL-1.1 | Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans) PlusJakartaSans-Italic[wght].ttf: Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans) |
-| @lezer/common | 1.5.3, 1.5.7 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
+| @lezer/common | 1.5.7 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | @lezer/cpp | 1.1.6 | MIT | Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | @lezer/css | 1.3.9 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | @lezer/go | 1.0.1 | MIT | Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
@@ -69,7 +69,7 @@ AnkyLock is licensed under the GNU Affero General Public License v3.0 or later (
 | seroval | 1.6.12 | MIT |  |
 | seroval-plugins | 1.6.9 | MIT |  |
 | solid-js | 1.9.17 | MIT | Copyright (c) 2016-2025 Ryan Carniato |
-| style-mod | 4.1.4, 4.1.5 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
+| style-mod | 4.1.5 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | w3c-keyname | 2.2.8 | MIT | Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | y-codemirror.next | 0.3.6 | MIT | Copyright (c) 2024 |
 | yjs | 13.6.33 | MIT | Copyright (c) 2023 |

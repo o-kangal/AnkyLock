@@ -24,6 +24,7 @@ pnpm -r run test
 cargo clippy --workspace --all-targets
 cargo test --workspace
 pnpm build:check   # builds everything; fails if a Node module reached a browser bundle
+pnpm dedupe --check   # fails if the lockfile holds two versions of a package
 ```
 
 All of them must pass with no new warnings. CI runs them on every pull request, together with browser tests in Chromium and WebKit, `pnpm audit`, `cargo deny`, gitleaks, CodeQL and a crypto pattern scan. To run the browser tests locally, install the browsers once with `pnpm --filter @ankylock/e2e exec playwright install --with-deps chromium webkit`, then run `pnpm --filter @ankylock/e2e test:browser`.
@@ -40,7 +41,7 @@ Add tests for what you change: the rules a change touches should be covered by a
 - **No global CSS or UI component libraries**; styles are inline, from the shared tokens.
 - **Database changes** go in a new migration in `migrations/`; existing migrations are never edited.
 - **English in the source.** Code, comments, commit messages and package error messages are in English; UI text is written in English and translated in `apps/web/src/i18n/` (every key needs a Turkish translation too).
-- **Dependencies** are added at exact versions, under licenses compatible with the AGPL-3.0 (`cargo deny check`); run `pnpm notices` to update [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **Dependencies** are added at exact versions, under licenses compatible with the AGPL-3.0 (`cargo deny check`); run `pnpm notices` to update [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The lockfile keeps one version of each package: if `pnpm dedupe --check` fails (Dependabot updates can cause this), run `pnpm dedupe` and commit the lockfile.
 
 Commit messages follow the conventional style used in the history (`feat:`, `fix:`, `docs:`, …), with a short summary line.
 

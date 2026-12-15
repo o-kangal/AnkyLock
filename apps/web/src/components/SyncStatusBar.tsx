@@ -142,6 +142,8 @@ export function SyncStatusBar(props: {
   readonly theme?: ThemePreference;
   /** Opens the keyboard shortcut guide; not shown on narrow (touch) screens. */
   readonly shortcuts?: { readonly open: () => void; readonly shortcut: string };
+  /** Opens the About dialog (version, links, update check). */
+  readonly onAbout?: () => void;
   /** Narrow screens: short labels and icon buttons; Lock and Sign out live in the vault menu. */
   readonly compact?: boolean;
 }): JSX.Element {
@@ -308,6 +310,13 @@ export function SyncStatusBar(props: {
               onClick={() => shortcuts().open()}
             >
               <span aria-hidden="true">⌨</span>
+            </BarButton>
+          )}
+        </Show>
+        <Show when={props.onAbout}>
+          {(open) => (
+            <BarButton compact={props.compact} aria-label={t('about.title')} title={t('about.title')} onClick={() => open()()}>
+              <span aria-hidden="true">ⓘ</span>
             </BarButton>
           )}
         </Show>

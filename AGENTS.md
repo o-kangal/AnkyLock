@@ -43,6 +43,7 @@ Always run these commands from the repository root:
 - **Development (Relay):** `cargo run --manifest-path apps/relay/Cargo.toml`
 - **Type Check:** `pnpm -r run typecheck`
 - **Linter & Formatter:** `pnpm -r run lint && cargo clippy --workspace --all-targets`
+- **Lockfile Duplicates:** `pnpm dedupe --check` (on failure: `pnpm dedupe`, then commit `pnpm-lock.yaml`)
 - **Unit & Integration Tests:** `pnpm -r run test`
 - **Rust Backend Tests:** `cargo test --workspace`
 - **Production Build:** `pnpm -r run build && pnpm --filter @ankylock/desktop tauri build`
