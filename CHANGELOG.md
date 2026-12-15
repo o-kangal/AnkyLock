@@ -2,6 +2,16 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
+## [0.2.4] - 2026-12-15
+
+### Fixed
+
+- Updated the `serde_json` library in the desktop app and the relay, because its previous version had security vulnerabilities: parsing untrusted JSON could overflow the stack, and a raw JSON value read from a map skipped validation (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659).
+
+### Changed
+
+- The relay uses jsonwebtoken 12, and its container image is built with Rust 1.100.
+
 ## [0.2.3] - 2026-12-02
 
 ### Added
