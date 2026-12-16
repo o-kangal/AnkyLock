@@ -11,6 +11,9 @@ import { noteLanguage } from '../extensions/language.js';
 import { links, type LinkOptions } from '../extensions/links.js';
 import { markdownListener } from '../extensions/markdown/language.js';
 import { markdownLists } from '../extensions/markdown/lists.js';
+import { markdownFormatting } from '../extensions/markdown/format.js';
+import { markdownInsertMenu, type InsertLabels } from '../extensions/markdown/insert.js';
+import { runMarkdownAction, type MarkdownAction } from '../extensions/markdown/actions.js';
 import { markdownPreview } from '../extensions/markdown/preview.js';
 import { noteSearch, type SearchLabels } from '../extensions/search.js';
 import { titleListener } from '../extensions/title.js';
@@ -46,6 +49,10 @@ export interface CodeMirrorViewProps {
   readonly preview?: boolean;
   /** Whether the note is Markdown, when the view opens and whenever that changes (rename, line 1). */
   readonly onMarkdownChange?: (markdown: boolean) => void;
+  /** The `/` menu's item names in the app's language (default: English). */
+  readonly insertLabels?: InsertLabels;
+  /** Receives the runner of toolbar actions while a view is mounted, and null once it is gone. */
+  readonly onActions?: (run: ((action: MarkdownAction) => void) | null) => void;
 }
 
 const readOnlyExtension = (readOnly: boolean): Extension => [
@@ -80,6 +87,7 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
   const wrap = new Compartment();
   const find = new Compartment();
   const previewSlot = new Compartment();
+  const menu = new Compartment();
 
   /** The mounted view; null while the tab is in the background. */
   let view: EditorView | null = null;
@@ -105,6 +113,8 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
                 find.of(noteSearch(props.searchLabels)),
                 previewSlot.of(markdownPreview(props.preview ?? false)),
                 markdownLists,
+                markdownFormatting,
+                menu.of(markdownInsertMenu(props.insertLabels)),
                 yjsBinding(doc),
                 noteLanguage(doc),
                 // Reconfiguring rebuilds the plugin, which reports the title again from inside an effect.
@@ -116,9 +126,11 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
           }),
       );
       view = mounted;
+      untrack(() => props.onActions?.((action) => runMarkdownAction(mounted, action)));
       // Deferred so the view is attached and laid out before it takes focus.
       if (untrack(() => props.autoFocus)) queueMicrotask(() => mounted.focus());
       return () => {
+        untrack(() => props.onActions?.(null));
         mounted.destroy();
         if (view === mounted) view = null;
       };
@@ -149,6 +161,11 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
   createEffect(
     () => markdownPreview(props.preview ?? false),
     (extension) => view?.dispatch({ effects: previewSlot.reconfigure(extension) }),
+    { defer: true },
+  );
+  createEffect(
+    () => markdownInsertMenu(props.insertLabels),
+    (extension) => view?.dispatch({ effects: menu.reconfigure(extension) }),
     { defer: true },
   );
   createEffect(

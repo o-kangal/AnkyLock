@@ -40,3 +40,38 @@ test('ticks to-do boxes in a Markdown note with a click and with Mod+Enter', asy
   await page.keyboard.type('bread');
   await expect(page.locator('.cm-line').nth(3)).toHaveText('- [ ] bread');
 });
+
+test('inserts elements from the / menu and formats with the toolbar and shortcuts', async ({ page }) => {
+  await createVault(page);
+  await page.getByRole('button', { name: 'New tab' }).click();
+  const editor = page.locator('.cm-content');
+  await expect(editor).toBeFocused();
+  await page.keyboard.insertText('plan.md\n');
+  // Markdown loads on first use; the toolbar shows once it has.
+  await expect(page.getByRole('toolbar')).toBeVisible();
+
+  await page.keyboard.type('/head');
+  const menu = page.getByRole('listbox', { name: 'Insert' });
+  await expect(menu.getByRole('option')).toHaveText(['Heading 1#', 'Heading 2##', 'Heading 3###']);
+  // The menu ignores arrows and Enter for 75 ms after it opens, so keys meant for the text never pick.
+  await page.waitForTimeout(100);
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('option', { selected: true })).toHaveText('Heading 2##');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Goals');
+  await expect(menu).toBeHidden();
+
+  // Escape keeps the typed text: a / can always be written.
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('a /b');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await page.keyboard.type(' c');
+  await page.keyboard.press('Shift+Home');
+  await page.keyboard.press('ControlOrMeta+B');
+  await page.getByRole('toolbar').getByRole('button', { name: 'Strikethrough' }).click();
+  // The cursor's line shows its Markdown; the heading above is in preview.
+  await expect(page.locator('.cm-line').nth(2)).toHaveText('**~~a /b c~~**');
+  await expect(page.locator('.cm-line').nth(1)).toHaveText('Goals');
+});

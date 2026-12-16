@@ -121,6 +121,20 @@ export function editorTheme(id: ThemeId, fontSizePx = 14): Extension {
       '.cm-md-task[aria-checked="true"]': { backgroundColor: p.link, borderColor: p.link },
       '.cm-md-task[aria-disabled="true"]': { cursor: 'default', opacity: '0.6' },
       '.cm-md-done': { color: p.gutterForeground, textDecoration: 'line-through' },
+      // The `/` insert menu.
+      '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: UI_FONT_STACK, maxHeight: '24em' },
+      '.cm-tooltip.cm-tooltip-autocomplete > ul > li': {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        padding: '4px 10px',
+        minHeight: fontSizePx >= 16 ? '40px' : '0',
+        boxSizing: 'border-box',
+      },
+      '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: p.selection, color: p.foreground },
+      '.cm-completionLabel': { flex: '1' },
+      '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '600' },
+      '.cm-completionDetail': { marginLeft: '0', fontStyle: 'normal', fontFamily: FONT_STACK, color: p.gutterForeground },
       '.cm-tooltip': {
         backgroundColor: p.tooltipBackground,
         color: p.foreground,

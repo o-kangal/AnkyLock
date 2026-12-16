@@ -81,4 +81,29 @@ describe('Markdown preview in the workspace', () => {
     expect(root.querySelector('.cm-content')).toBe(content);
     await runtime.lock();
   });
+
+  it('shows the Markdown toolbar for Markdown notes, whose buttons edit the open note', async () => {
+    const runtime = createRuntime({ vaults: new TestVaults(), sealer: localSealer() });
+    const root = document.createElement('div');
+    document.body.append(root);
+    dispose = render(() => <AnkyLockApp runtime={runtime} platform="web" />, root);
+    await until(() => runtime.status() === 'uninitialized', 'vault list');
+    expect(await runtime.createVault('Personal', PASSPHRASE)).toBeNull();
+    await runtime.store.createTab();
+    await until(() => root.querySelector('.cm-content') !== null, 'editor');
+    const toolbar = (): Element | null => root.querySelector('[role="toolbar"]');
+    expect(toolbar()).toBeNull();
+
+    const id = runtime.store.state.tabs[0]?.noteId;
+    if (!id) throw new Error('no tab');
+    await runtime.renameNote(id, 'plan.md');
+    await until(() => toolbar() !== null, 'toolbar');
+    const button = (name: string): HTMLButtonElement =>
+      toolbar()?.querySelector(`button[aria-label="${name}"]`) as HTMLButtonElement;
+    expect(button('Bold').title).toBe('Bold (Ctrl+B)');
+    button('To-do').click();
+    button('Bold').click();
+    await until(() => root.querySelector('.cm-content')?.textContent?.includes('- [ ] ****') === true, 'edits');
+    await runtime.lock();
+  });
 });

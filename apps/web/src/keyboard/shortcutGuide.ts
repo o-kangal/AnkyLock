@@ -27,7 +27,6 @@ export function shortcutGuide(platform: Platform, apple: boolean): readonly Guid
         { action: 'guide.nextTab', keys: [shortcutKeys('next-tab', platform)] },
         { action: 'guide.previousTab', keys: [shortcutKeys('previous-tab', platform)] },
         { action: 'guide.wordWrap', keys: [shortcutKeys('toggle-wrap', platform)] },
-        { action: 'guide.markdownPreview', keys: [shortcutKeys('toggle-preview', platform)] },
       ],
     },
     {
@@ -60,7 +59,19 @@ export function shortcutGuide(platform: Platform, apple: boolean): readonly Guid
         { action: 'guide.toggleComment', keys: ['Mod+/'] },
         { action: 'guide.indent', keys: ['Tab'] },
         { action: 'guide.outdent', keys: ['Shift+Tab'] },
+      ],
+    },
+    {
+      title: 'guide.markdown',
+      entries: [
+        { action: 'guide.markdownPreview', keys: [shortcutKeys('toggle-preview', platform)] },
+        { action: 'guide.insertMenu', keys: ['/'] },
         { action: 'guide.toggleTask', keys: ['Mod+Enter'] },
+        { action: 'editor.format.bold', keys: ['Mod+B'] },
+        { action: 'editor.format.italic', keys: ['Mod+I'] },
+        { action: 'editor.format.strikethrough', keys: ['Mod+Shift+X'] },
+        { action: 'editor.format.code', keys: ['Mod+E'] },
+        { action: 'guide.link', keys: ['Mod+K'] },
       ],
     },
     {

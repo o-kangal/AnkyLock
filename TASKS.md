@@ -1226,6 +1226,7 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 ```
 
 ### Task 17c: Insert Menu, Toolbar and Formatting Shortcuts
+- **Status:** ✅ Completed (2026-12-16)
 - **Type:** Frontend/Editor
 - **Read-Only Context Files:** `packages/editor/src/extensions/markdown/`, `packages/editor/src/extensions/search.ts` (labels pattern), `apps/web/src/components/sidebar/ContextMenu.tsx` (menu keyboard handling), `apps/web/src/layout/screen.ts`
 - **Target Files (Create/Modify):**
