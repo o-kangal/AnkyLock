@@ -2,6 +2,13 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
+## [0.2.6] - 2026-12-16
+
+### Changed
+
+- The interface of the desktop app and the web app runs on Solid 2, the new major version of the UI library it is built with. Nothing is meant to look or work differently.
+- The project is built with pnpm 12, which waits a day before it installs a newly published release of a dependency.
+
 ## [0.2.5] - 2026-12-16
 
 ### Added

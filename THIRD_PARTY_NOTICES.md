@@ -58,6 +58,8 @@ AnkyLock is licensed under the GNU Affero General Public License v3.0 or later (
 | @lezer/xml | 1.0.6 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | @lezer/yaml | 1.0.4 | MIT | Copyright (C) 2024 by Marijn Haverbeke <marijnh@gmail.com> and others |
 | @marijn/find-cluster-break | 1.0.4 | MIT | Copyright (C) 2024 by Marijn Haverbeke <marijn@haverbeke.berlin> |
+| @solidjs/signals | 2.0.5 | MIT | Copyright (c) 2023-2025 Ryan Carniato |
+| @solidjs/web | 2.0.5 | MIT | Copyright (c) 2016-2025 Ryan Carniato |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |  |
 | @tauri-apps/plugin-process | 2.4.0 | MIT OR Apache-2.0 |  |
 | @tauri-apps/plugin-updater | 2.14.1 | MIT OR Apache-2.0 |  |
@@ -66,9 +68,9 @@ AnkyLock is licensed under the GNU Affero General Public License v3.0 or later (
 | csstype | 3.2.3 | MIT | Copyright (c) 2017-2018 Fredrik Nicol |
 | isomorphic.js | 0.2.5 | MIT | Copyright (c) 2020 Kevin Jahns <kevin.jahns@protonmail.com>. |
 | lib0 | 0.2.119 | MIT | Copyright (c) 2019 Kevin Jahns <kevin.jahns@protonmail.com>. |
-| seroval | 1.6.12 | MIT |  |
-| seroval-plugins | 1.6.9 | MIT |  |
-| solid-js | 1.9.17 | MIT | Copyright (c) 2016-2025 Ryan Carniato |
+| seroval | 1.9.4 | MIT |  |
+| seroval-plugins | 1.9.1 | MIT |  |
+| solid-js | 2.0.5 | MIT | Copyright (c) 2016-2025 Ryan Carniato |
 | style-mod | 4.1.5 | MIT | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | w3c-keyname | 2.2.8 | MIT | Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | y-codemirror.next | 0.3.6 | MIT | Copyright (c) 2024 |
