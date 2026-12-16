@@ -64,6 +64,7 @@ const insertLabels = (): InsertLabels => ({
   heading1: t('editor.insert.heading1'),
   heading2: t('editor.insert.heading2'),
   heading3: t('editor.insert.heading3'),
+  table: t('editor.insert.table'),
   code: t('editor.insert.code'),
   quote: t('editor.insert.quote'),
   divider: t('editor.insert.divider'),
@@ -97,6 +98,8 @@ export function Workspace(props: {
   const preview = createPreviewPreference();
   /** The open note is Markdown, as its editor reports it. */
   const [markdown, setMarkdown] = createSignal(false);
+  /** The cursor is in a Markdown table, for the toolbar's row and column buttons. */
+  const [inTable, setInTable] = createSignal(false);
   const markdownOpen = (): boolean => doc() !== null && markdown();
   /** Runs toolbar actions in the mounted editor; null while none is mounted. */
   let runAction: ((action: MarkdownAction) => void) | null = null;
@@ -373,7 +376,7 @@ export function Workspace(props: {
               {...(narrow() && doc() ? { onSearch: () => setSearchRequests((n) => n + 1) } : {})}
             />
             <Show when={markdownOpen() && editable()}>
-              <MarkdownToolbar compact={narrow()} run={(action) => runAction?.(action)} />
+              <MarkdownToolbar compact={narrow()} inTable={inTable()} run={(action) => runAction?.(action)} />
             </Show>
             <div ref={(el) => (editorArea = el)} style={{ flex: '1', 'min-height': '0' }}>
               <Show
@@ -405,6 +408,7 @@ export function Workspace(props: {
                     searchRequests={searchRequests()}
                     preview={preview.on()}
                     onMarkdownChange={setMarkdown}
+                    onTableChange={setInTable}
                     insertLabels={insertLabels()}
                     onActions={(run) => (runAction = run)}
                     onTitleChange={(title) => store.setTitle(open().id, title)}

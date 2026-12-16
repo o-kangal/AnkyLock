@@ -121,6 +121,12 @@ export function editorTheme(id: ThemeId, fontSizePx = 14): Extension {
       '.cm-md-task[aria-checked="true"]': { backgroundColor: p.link, borderColor: p.link },
       '.cm-md-task[aria-disabled="true"]': { cursor: 'default', opacity: '0.6' },
       '.cm-md-done': { color: p.gutterForeground, textDecoration: 'line-through' },
+      // Tables in preview; wide ones scroll sideways.
+      '.cm-md-table': { overflowX: 'auto', padding: '4px 0', cursor: 'text' },
+      '.cm-md-table table': { borderCollapse: 'collapse' },
+      '.cm-md-table th, .cm-md-table td': { border: `1px solid ${p.tooltipBorder}`, padding: '2px 10px', verticalAlign: 'top' },
+      '.cm-md-table th': { backgroundColor: p.gutterBackground, fontWeight: '700' },
+      '.cm-md-table code': { backgroundColor: p.gutterBackground, borderRadius: '3px' },
       // The `/` insert menu.
       '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: UI_FONT_STACK, maxHeight: '24em' },
       '.cm-tooltip.cm-tooltip-autocomplete > ul > li': {

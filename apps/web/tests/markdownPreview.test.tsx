@@ -104,6 +104,13 @@ describe('Markdown preview in the workspace', () => {
     button('To-do').click();
     button('Bold').click();
     await until(() => root.querySelector('.cm-content')?.textContent?.includes('- [ ] ****') === true, 'edits');
+
+    // Row and column buttons show while the cursor is in a table.
+    expect(button('Add row')).toBeNull();
+    button('Table').click();
+    await until(() => button('Add row') !== null, 'table buttons');
+    button('Add column').click();
+    await until(() => root.querySelector('.cm-content')?.textContent?.includes('|     |     |     |     |') === true, 'column');
     await runtime.lock();
   });
 });

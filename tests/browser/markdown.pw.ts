@@ -75,3 +75,46 @@ test('inserts elements from the / menu and formats with the toolbar and shortcut
   await expect(page.locator('.cm-line').nth(2)).toHaveText('**~~a /b c~~**');
   await expect(page.locator('.cm-line').nth(1)).toHaveText('Goals');
 });
+
+test('inserts a table, fills it with Tab and shows it as a table away from the cursor', async ({ page }) => {
+  await createVault(page);
+  await page.getByRole('button', { name: 'New tab' }).click();
+  await expect(page.locator('.cm-content')).toBeFocused();
+  await page.keyboard.insertText('budget.md\n');
+  const toolbar = page.getByRole('toolbar');
+  await expect(toolbar).toBeVisible();
+
+  await toolbar.getByRole('button', { name: 'Table' }).click();
+  await expect(toolbar.getByRole('button', { name: 'Add row' })).toBeVisible();
+  for (const cell of ['Item', 'Cost', 'Note', 'Tea', '4']) {
+    await page.keyboard.type(cell);
+    await page.keyboard.press('Tab');
+  }
+  // Each Tab aligns the table.
+  await expect(page.locator('.cm-line').nth(1)).toHaveText('| Item | Cost | Note |');
+  await expect(page.locator('.cm-line').nth(3)).toHaveText('| Tea  | 4    |      |');
+
+  // Enter on the empty last row leaves the table, which then shows as a table without the
+  // row and column buttons.
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('after');
+  await expect(page.locator('.cm-line').last()).toHaveText('after');
+  const table = page.locator('.cm-md-table table');
+  await expect(table.locator('th')).toHaveText(['Item', 'Cost', 'Note']);
+  await expect(table.locator('td').first()).toHaveText('Tea');
+  await expect(toolbar.getByRole('button', { name: 'Add row' })).toBeHidden();
+
+  // The arrow keys go into the table too.
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(table).toBeHidden();
+  await page.keyboard.press('ControlOrMeta+End');
+  await expect(table).toBeVisible();
+
+  // A click on a cell puts the cursor there, in the table's Markdown.
+  await table.locator('td').nth(1).click();
+  await expect(table).toBeHidden();
+  await page.keyboard.type('.50');
+  await expect(page.locator('.cm-line').nth(3)).toHaveText('| Tea  | 4.50 |      |');
+});

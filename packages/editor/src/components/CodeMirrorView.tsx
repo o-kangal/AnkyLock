@@ -11,6 +11,7 @@ import { noteLanguage } from '../extensions/language.js';
 import { links, type LinkOptions } from '../extensions/links.js';
 import { markdownListener } from '../extensions/markdown/language.js';
 import { markdownLists } from '../extensions/markdown/lists.js';
+import { markdownTables, tableListener } from '../extensions/markdown/table/commands.js';
 import { markdownFormatting } from '../extensions/markdown/format.js';
 import { markdownInsertMenu, type InsertLabels } from '../extensions/markdown/insert.js';
 import { runMarkdownAction, type MarkdownAction } from '../extensions/markdown/actions.js';
@@ -49,6 +50,8 @@ export interface CodeMirrorViewProps {
   readonly preview?: boolean;
   /** Whether the note is Markdown, when the view opens and whenever that changes (rename, line 1). */
   readonly onMarkdownChange?: (markdown: boolean) => void;
+  /** Whether the cursor is in a Markdown table, when the view opens and whenever that changes. */
+  readonly onTableChange?: (inTable: boolean) => void;
   /** The `/` menu's item names in the app's language (default: English). */
   readonly insertLabels?: InsertLabels;
   /** Receives the runner of toolbar actions while a view is mounted, and null once it is gone. */
@@ -112,6 +115,7 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
                 wrap.of(wordWrap(props.wordWrap ?? false)),
                 find.of(noteSearch(props.searchLabels)),
                 previewSlot.of(markdownPreview(props.preview ?? false)),
+                markdownTables,
                 markdownLists,
                 markdownFormatting,
                 menu.of(markdownInsertMenu(props.insertLabels)),
@@ -121,6 +125,7 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
                 titleListener(doc, (title) => untrack(() => props.onTitleChange?.(title))),
                 props.links ? links(props.links) : [],
                 markdownListener((markdown) => untrack(() => props.onMarkdownChange?.(markdown))),
+                tableListener((inTable) => untrack(() => props.onTableChange?.(inTable))),
               ],
             }),
           }),

@@ -161,7 +161,7 @@ describe('the / menu', () => {
     type(view, '/');
     startCompletion(view);
     await expect.poll(() => completionStatus(view.state)).toBe('active');
-    expect(labels(view)).toEqual(['To-do', 'Bullet list', 'Numbered list', 'Heading 1', 'Heading 2', 'Heading 3', 'Code block', 'Quote', 'Divider', 'Link']);
+    expect(labels(view)).toEqual(['To-do', 'Bullet list', 'Numbered list', 'Heading 1', 'Heading 2', 'Heading 3', 'Table', 'Code block', 'Quote', 'Divider', 'Link']);
     type(view, 'quo');
     await expect.poll(() => labels(view)).toEqual(['Quote']);
     // The menu ignores a choice in its first moments, so a keypress meant for the text never picks one.

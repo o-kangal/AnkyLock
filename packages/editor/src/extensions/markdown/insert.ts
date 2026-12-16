@@ -3,10 +3,11 @@ import { syntaxTree } from '@codemirror/language';
 import { EditorSelection, EditorState, type Extension, type TransactionSpec } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import { toggleLink } from './format.js';
+import { formatTable } from './table/model.js';
 import { isMarkdown } from './language.js';
 
 /** The elements the `/` menu and the toolbar insert, in menu order. */
-export const INSERT_ITEMS = ['todo', 'bullet', 'numbered', 'heading1', 'heading2', 'heading3', 'code', 'quote', 'divider', 'link'] as const;
+export const INSERT_ITEMS = ['todo', 'bullet', 'numbered', 'heading1', 'heading2', 'heading3', 'table', 'code', 'quote', 'divider', 'link'] as const;
 export type InsertItem = (typeof INSERT_ITEMS)[number];
 
 /** Menu texts in the app's language; `menu` names the menu for screen readers. */
@@ -20,6 +21,7 @@ const ENGLISH_LABELS: InsertLabels = {
   heading1: 'Heading 1',
   heading2: 'Heading 2',
   heading3: 'Heading 3',
+  table: 'Table',
   code: 'Code block',
   quote: 'Quote',
   divider: 'Divider',
@@ -45,6 +47,7 @@ const SYNTAX: Record<InsertItem, string> = {
   heading1: '#',
   heading2: '##',
   heading3: '###',
+  table: '| |',
   code: '```',
   quote: '>',
   divider: '---',
@@ -78,15 +81,30 @@ export function insertElement(state: EditorState, item: InsertItem, from: number
     };
   }
   if (item === 'link') return { changes: { from, to, insert: '[](https://)' }, selection: EditorSelection.cursor(from + 1) };
+  const blank = rest.trim() === '';
+  if (item === 'table') return insertTable(state, line.number, blank ? '' : rest.trimEnd());
   // Blocks: the line keeps its text and the block starts on a line of its own after it. A divider
   // needs a blank line above it, or `---` under text would turn that text into a heading.
-  const blank = rest.trim() === '';
   const previous = line.number > 1 ? state.doc.line(line.number - 1).text.trim() : '';
   const lead = blank ? (item === 'divider' && previous !== '' ? '\n' : '') : `${rest.trimEnd()}\n${item === 'divider' ? '\n' : ''}`;
   const block = item === 'code' ? '```\n\n```' : '---\n';
   const insert = lead + block;
   const cursor = line.from + lead.length + (item === 'code' ? 4 : block.length);
   return { changes: { from: line.from, to: line.to, insert }, selection: EditorSelection.cursor(cursor) };
+}
+
+/**
+ * A small table (a header and two rows of three columns) on lines of its own, the cursor in its
+ * first header cell. A blank line goes below it when text follows, or that text would become a
+ * row; `keep` is text of the line that stays above it.
+ */
+function insertTable(state: EditorState, lineNumber: number, keep: string): TransactionSpec {
+  const line = state.doc.line(lineNumber);
+  const next = lineNumber < state.doc.lines ? state.doc.line(lineNumber + 1).text.trim() : '';
+  const { text } = formatTable('', [['', '', ''], ['', '', ''], ['', '', '']], ['none', 'none', 'none']);
+  const lead = keep === '' ? '' : `${keep}\n\n`;
+  const insert = `${lead}${text}${next === '' ? '' : '\n'}`;
+  return { changes: { from: line.from, to: line.to, insert }, selection: EditorSelection.cursor(line.from + lead.length + 2) };
 }
 
 /** The toolbar's insert, which has no `/query` to replace; its link wraps the selection. */

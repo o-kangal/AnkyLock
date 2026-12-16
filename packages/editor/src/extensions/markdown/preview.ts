@@ -4,6 +4,7 @@ import { Decoration, ViewPlugin, WidgetType, type DecorationSet, type EditorView
 import type { SyntaxNode, SyntaxNodeRef } from '@lezer/common';
 import { isMarkdown } from './language.js';
 import { taskBoxes, toggleTasks } from './lists.js';
+import { tablePreview } from './table/widget.js';
 
 class BulletWidget extends WidgetType {
   override eq(): boolean {
@@ -253,7 +254,7 @@ const preview = ViewPlugin.fromClass(
 
 /**
  * Live preview for Markdown notes: away from the cursor, Markdown marks are hidden and headings,
- * emphasis, code, quotes, lists, rules and links show as their result, while the text itself
+ * emphasis, code, quotes, lists, rules, links and tables show as their result, while the text itself
  * stays plain Markdown. Off, or in any other note, it adds nothing.
  */
-export const markdownPreview = (on: boolean): Extension => (on ? preview : []);
+export const markdownPreview = (on: boolean): Extension => (on ? [preview, tablePreview] : []);

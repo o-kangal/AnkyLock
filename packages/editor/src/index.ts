@@ -18,7 +18,9 @@ export { markdownLists, toggleTaskAtCursor } from './extensions/markdown/lists.j
 export { markdownPreview } from './extensions/markdown/preview.js';
 export { markdownFormatting, toggleFormat, toggleLink, type InlineFormat } from './extensions/markdown/format.js';
 export { INSERT_ITEMS, insertElement, markdownInsertMenu, type InsertItem, type InsertLabels } from './extensions/markdown/insert.js';
-export { runMarkdownAction, type MarkdownAction } from './extensions/markdown/actions.js';
+export { runMarkdownAction, type MarkdownAction, type TableAction } from './extensions/markdown/actions.js';
+export { addColumn, addRow, deleteColumn, deleteRow, markdownTables, nextCell, nextRow, previousCell, tableListener } from './extensions/markdown/table/commands.js';
+export { formatTable, splitCells, tableAt } from './extensions/markdown/table/model.js';
 export { findLinks, isOpenableUrl, links, type LinkLabels, type LinkModifier, type LinkOptions } from './extensions/links.js';
 export { noteSearch, type SearchLabels, type SearchPhrase } from './extensions/search.js';
 export { titleListener } from './extensions/title.js';
