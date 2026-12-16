@@ -1265,6 +1265,28 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 
 ---
 
+## 0.3.1: Code Completion
+
+### Task 18a: Completion in Code Notes
+- **Type:** Frontend/Editor
+- **Read-Only Context Files:** `packages/editor/src/extensions/markdown/insert.ts` (the `/` menu's `autocompletion` setup), `packages/editor/src/extensions/{language,indentation}.ts`, `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/preferences/devicePreferences.ts`
+- **Target Files (Create/Modify):**
+  - `packages/editor/src/extensions/` (completion for code notes, one `autocompletion` setup shared with the `/` menu)
+  - `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/preferences/devicePreferences.ts`, `apps/web/src/components/` (the preference toggle)
+  - `apps/web/src/keyboard/shortcutGuide.ts`, `apps/web/src/i18n/{en,tr}.ts`
+  - `packages/editor/tests/`, `apps/web/tests/`, `tests/` (e2e)
+- **Step-by-Step Instructions:**
+  1. Decide with the user: whether suggestions open while typing or only on Ctrl+Space, the default (on or off), which key accepts a suggestion (Enter or Tab, keeping Tab's indentation and list behavior), and whether other languages get suggestions from the note's own words.
+  2. Code notes use the completions their CodeMirror language already ships (JavaScript/TypeScript keywords, snippets and names in the note; Python, CSS, HTML and SQL keywords, properties and tags). No language service, no type information, nothing from other files or packages.
+  3. A device preference turns completion in code notes on and off, like word wrap; Markdown notes keep the `/` menu whatever it says.
+  4. Every completion runs in the editor's state only: no network, nothing leaves the note.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+---
+
 ## Later (Not Planned Yet)
 
 - **Hosted relay** on `relay.ankylock.com` if traffic grows: containerized stateless relay (small non-root image, `/healthz`), configured through the environment, over `wss://` with TLS.
@@ -1348,4 +1370,5 @@ Task 1 (Workspace & Config)
                                                                                                            └──► Task 17b (To-Do Lists)
                                                                                                                    └──► Task 17c (Insert Menu & Toolbar)
                                                                                                                            └──► Task 17d (Tables)
+                                                                                                   └──► Task 18a (Completion in Code Notes, 0.3.1; after 17c)
 ``` 
