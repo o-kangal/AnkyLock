@@ -4,6 +4,7 @@ import { isLiveSystemView, ok, type CategoryId, type FolderId, type NoteId, type
 import { canDrop, type DragItem, type DropTarget } from '../../dnd/dragDropManager.js';
 import type { ExportScope } from '../../export/exportPlan.js';
 import { useExport } from '../../export/saveFile.js';
+import { useImport } from '../../import/importFiles.js';
 import type { WorkspaceState, WorkspaceStore } from '../../stores/workspaceStore.js';
 import { TOUCH_TARGET_PX, touchSized, useNarrowScreen } from '../../layout/screen.js';
 import { Popover } from '../Popover.jsx';
@@ -21,6 +22,8 @@ export interface MenuAction {
   readonly choices?: readonly MoveChoice[];
   /** "Export…" opens the export dialog for this scope instead of running. */
   readonly export?: { readonly scope: ExportScope; readonly label: string };
+  /** "Import files…" opens the file picker for this target instead of running. */
+  readonly import?: DropTarget;
 }
 
 /** A destination in the "Move to…" list; `depth` indents folders under their parents. */
@@ -86,6 +89,12 @@ const exportAction = (scope: ExportScope, label: string): MenuAction => ({
   run: () => Promise.resolve(ok(undefined)),
 });
 
+const importAction = (target: DropTarget): MenuAction => ({
+  label: t('menu.importFiles'),
+  import: target,
+  run: () => Promise.resolve(ok(undefined)),
+});
+
 const newFolder = (run: (name: string) => Promise<Result<void>>): MenuAction => ({
   label: t('menu.newFolder'),
   input: { placeholder: t('menu.folderName'), initial: '' },
@@ -103,15 +112,17 @@ export function menuActions(
   if (item.kind === 'root') {
     // New folders go where the user is looking: into the selected folder or category, else the root.
     const { selection } = state;
-    if (selection.kind === 'folder') return [newFolder((name) => store.createFolder(name, selection.id, null))];
-    if (selection.kind === 'category') return [newFolder((name) => store.createFolder(name, null, selection.id))];
-    return isLiveSystemView(selection.id) ? [newFolder((name) => store.createFolder(name, null, null))] : [];
+    const here = importAction({ kind: 'root' });
+    if (selection.kind === 'folder') return [newFolder((name) => store.createFolder(name, selection.id, null)), here];
+    if (selection.kind === 'category') return [newFolder((name) => store.createFolder(name, null, selection.id)), here];
+    return isLiveSystemView(selection.id) ? [newFolder((name) => store.createFolder(name, null, null)), here] : [];
   }
   if (item.kind === 'category') {
     const category = state.categories.find((c) => c.id === item.id);
     if (!category) return [];
     return [
       newFolder((name) => store.createFolder(name, null, category.id)),
+      importAction({ kind: 'category', id: category.id }),
       {
         label: t('menu.rename'),
         input: { placeholder: t('menu.categoryName'), initial: category.name },
@@ -138,6 +149,7 @@ export function menuActions(
         input: { placeholder: t('menu.folderName'), initial: '' },
         run: (name) => store.createFolder(name, folder.id, null),
       },
+      importAction({ kind: 'folder', id: folder.id }),
       { label: t('menu.rename'), input: { placeholder: t('menu.folderName'), initial: folder.name }, run: (name) => store.renameFolder(folder.id, name) },
       ...(move ? [moveTo(moveChoices(state, store, { kind: 'folder', id: folder.id }, move))] : []),
       { label: t('menu.archive'), run: () => store.archiveFolder(folder.id) },
@@ -200,6 +212,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   const [error, setError] = createSignal<string | null>(null);
   const narrow = useNarrowScreen();
   const openExport = useExport();
+  const imports = useImport();
   const itemStyle = (): JSX.CSSProperties =>
     narrow() ? { ...baseItemStyle, 'min-height': `${TOUCH_TARGET_PX}px`, 'font-size': '16px' } : baseItemStyle;
 
@@ -214,6 +227,11 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     if (action.export) {
       props.onClose();
       openExport?.(action.export.scope, action.export.label);
+      return;
+    }
+    if (action.import) {
+      props.onClose();
+      imports?.pick(action.import);
       return;
     }
     if (action.input || action.choices || (action.confirm && pending() !== action)) {
@@ -232,7 +250,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
       width={200}
       style={{ padding: '6px' }}
     >
-      <For each={menuActions(props.store.state, props.store, props.item, props.move, props.rename).filter((a) => !a.export || openExport)}>
+      <For each={menuActions(props.store.state, props.store, props.item, props.move, props.rename).filter((a) => (!a.export || openExport) && (!a.import || imports))}>
         {(action) => (
           <>
             <button

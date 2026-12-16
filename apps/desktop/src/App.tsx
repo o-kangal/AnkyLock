@@ -21,6 +21,7 @@ import {
 } from '@ankylock/web/workspace';
 import { guardWindowClose, type CloseState, type WindowCloseGuard } from './closeGuard.js';
 import { drawsWindowCorners, frameStyle, watchWindowFill } from './windowFrame.js';
+import { tauriFileDrops } from './fileDrops.js';
 import { createTauriAuthTransport } from './googleAuthTransport.js';
 import { TitleBar } from './TitleBar.jsx';
 import { checkDesktopUpdate, desktopBuild, findDesktopUpdate } from './updates.js';
@@ -83,6 +84,8 @@ export function App(): JSX.Element {
           openLink={(url) => void invoke('link_open', { url }).catch((error: unknown) => console.error(error))}
           // Native save dialog; the host writes the file where the user picks.
           saveFile={(file) => invoke<boolean>('export_save', { file: { name: file.name, bytes: bytesToBase64(file.bytes) } })}
+          // WebKitGTK never hands dropped files to the page; the host takes the drop instead.
+          nativeFileDrops={tauriFileDrops()}
         />
       </div>
       <CloseDialog state={closing()} guard={closeGuard} />

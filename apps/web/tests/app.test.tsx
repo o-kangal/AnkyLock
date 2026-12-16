@@ -263,7 +263,7 @@ describe('workspace', () => {
     folderRow.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
     await waitFor(() => document.querySelector('[role="menu"]') !== null, 'menu');
     const labels = Array.from(document.querySelectorAll('[role="menuitem"]')).map((b) => b.textContent);
-    expect(labels).toEqual(['New subfolder', 'Rename', 'Move to…', 'Archive', 'Export…', 'Move to Trash']);
+    expect(labels).toEqual(['New subfolder', 'Import files…', 'Rename', 'Move to…', 'Archive', 'Export…', 'Move to Trash']);
     (Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => b.textContent === 'Archive') as HTMLElement).click();
     await waitFor(() => runtime.store.state.folders[0]?.isArchived === true, 'archived');
     expect(document.querySelector('[role="menu"]')).toBeNull();
@@ -302,6 +302,7 @@ describe('creating folders from the UI', () => {
     await waitFor(() => document.querySelector('[role="menu"]') !== null, 'category menu');
     expect(Array.from(document.querySelectorAll('[role="menuitem"]')).map((b) => b.textContent)).toEqual([
       'New folder',
+      'Import files…',
       'Rename',
       'Delete category',
     ]);

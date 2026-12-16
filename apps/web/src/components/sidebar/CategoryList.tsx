@@ -73,6 +73,7 @@ export function CategoryList(props: CategoryListProps): JSX.Element {
           const [hovered, hover] = createHover();
           return (
             <div
+              data-category-id={category.id}
               {...props.dnd.dropTarget({ kind: 'category', id: category.id })}
               {...longPress((event) => props.onItemMenu?.(event, { kind: 'category', id: category.id }))}
               {...hover}

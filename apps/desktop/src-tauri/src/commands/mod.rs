@@ -2,6 +2,7 @@ pub mod app;
 pub mod categories;
 pub mod export;
 pub mod folders;
+pub mod import;
 pub mod links;
 pub mod notes;
 pub mod oauth;

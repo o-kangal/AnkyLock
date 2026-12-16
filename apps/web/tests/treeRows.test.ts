@@ -2,7 +2,7 @@ import { flush } from 'solid-js';
 import { describe, expect, it } from 'vitest';
 import type { CategoryId, EpochMs, FolderId, NoteId } from '@ankylock/core';
 import { afterEach } from 'vitest';
-import { buildTreeRows, DEFAULT_SORT, type SortKey, type TreeRow } from '../src/components/sidebar/treeRows.js';
+import { buildTreeRows, DEFAULT_SORT, withAncestors, type SortKey, type TreeRow } from '../src/components/sidebar/treeRows.js';
 import { chooseLocale, resetLocaleForTests } from '../src/i18n/index.js';
 import type { FolderView, NoteView, Selection, WorkspaceState } from '../src/index.js';
 
@@ -216,5 +216,29 @@ describe('buildTreeRows', () => {
     const s = state({ kind: 'folder', id: 'x' as FolderId });
     s.folders = [folder('x', 'y'), folder('y', 'x')];
     expect(ids(buildTreeRows(s, new Set(['x', 'y'] as FolderId[])))).toEqual(['F:x', 'F:y']);
+  });
+});
+
+describe('withAncestors', () => {
+  const id = (value: string): FolderId => value as FolderId;
+  const folders = [
+    { id: id('a'), parentId: null },
+    { id: id('b'), parentId: id('a') },
+    { id: id('c'), parentId: id('b') },
+    { id: id('x'), parentId: null },
+  ];
+
+  it('opens a folder and every folder above it, keeping what was open', () => {
+    expect([...withAncestors(new Set([id('x')]), folders, id('c'))].sort()).toEqual(['a', 'b', 'c', 'x']);
+    expect([...withAncestors(new Set(), folders, id('a'))]).toEqual(['a']);
+  });
+
+  it('ignores unknown folders and stops on a loop', () => {
+    expect([...withAncestors(new Set(), folders, id('missing'))]).toEqual([]);
+    const loop = [
+      { id: id('p'), parentId: id('q') },
+      { id: id('q'), parentId: id('p') },
+    ];
+    expect([...withAncestors(new Set(), loop, id('p'))].sort()).toEqual(['p', 'q']);
   });
 });

@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { MAX_VAULT_NAME_LENGTH, type Runtime } from '../runtime/createRuntime.js';
 import { touchSized, useNarrowScreen } from '../layout/screen.js';
 import { useExport } from '../export/saveFile.js';
+import { useImport } from '../import/importFiles.js';
 import { THEME_CHOICES, ThemeContext } from '../theme/colorScheme.js';
 import { buttonStyle, fieldStyle, tokens } from './sidebar/styles.js';
 import { chooseLocale, LOCALE_CHOICES, localeChoice, t, type LocaleChoice } from '../i18n/index.js';
@@ -38,6 +39,7 @@ export function VaultSettings(props: {
   const narrow = useNarrowScreen();
   const theme = useContext(ThemeContext);
   const openExport = useExport();
+  const imports = useImport();
   const field = (): JSX.CSSProperties => touchSized({ ...fieldStyle, ...baseField }, narrow());
   const button = (): JSX.CSSProperties => touchSized({ ...buttonStyle, ...baseField, 'text-align': 'left' }, narrow());
   const danger = (): JSX.CSSProperties => ({ ...button(), color: tokens.danger });
@@ -116,6 +118,21 @@ export function VaultSettings(props: {
             <button type="button" disabled={busy() || !signedIn()} style={button()} onClick={() => void props.runtime.backUpAgain().then(props.onClose)}>
               {t('settings.backUpAgain')}
             </button>
+          </Show>
+          <Show when={imports}>
+            {(actions) => (
+              <button
+                type="button"
+                disabled={busy()}
+                style={button()}
+                onClick={() => {
+                  props.onClose();
+                  actions().pick({ kind: 'root' });
+                }}
+              >
+                {t('settings.importFiles')}
+              </button>
+            )}
           </Show>
           <Show when={openExport}>
             {(open) => (

@@ -11,6 +11,7 @@ import { createReducedMotion, LOGO_TRANSITION_MS } from './AnkyLogo.jsx';
 import { tokens } from './sidebar/styles.js';
 import { UnlockScreen } from './UnlockScreen.jsx';
 import { Workspace } from './Workspace.jsx';
+import type { NativeFileDrops } from '../import/importFiles.js';
 import { locale, t } from '../i18n/index.js';
 
 /** Root UI shared by desktop and web: the vault must be unlocked before any note is shown. */
@@ -25,6 +26,8 @@ export function AnkyLockApp(props: {
   readonly openLink?: (url: string) => void;
   /** Version and update check for the About dialog; null while the desktop host is asked. */
   readonly about?: AboutInfo | null;
+  /** OS file drops taken by the desktop host instead of the page. */
+  readonly nativeFileDrops?: NativeFileDrops;
   /** Overrides the stored theme preference (tests). */
   readonly theme?: ThemePreference;
 }): JSX.Element {
@@ -72,6 +75,7 @@ export function AnkyLockApp(props: {
                 platform={props.platform ?? 'web'}
                 about={props.about ?? null}
                 {...(props.openLink ? { openLink: props.openLink } : {})}
+                {...(props.nativeFileDrops ? { nativeFileDrops: props.nativeFileDrops } : {})}
               />
             </Match>
             <Match when={screen() !== 'loading'}>

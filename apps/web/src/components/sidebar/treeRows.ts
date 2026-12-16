@@ -133,3 +133,20 @@ export function buildTreeRows(
   for (const note of loose.sort(noteSort)) rows.push({ kind: 'note', note, depth: 0 });
   return rows;
 }
+
+/** `expanded` plus `id` and every folder above it, so the folder's contents show in the tree. */
+export function withAncestors(
+  expanded: ReadonlySet<FolderId>,
+  folders: readonly { readonly id: FolderId; readonly parentId: FolderId | null }[],
+  id: FolderId,
+): ReadonlySet<FolderId> {
+  const parents = new Map(folders.map((f) => [f.id, f.parentId]));
+  const next = new Set(expanded);
+  const seen = new Set<FolderId>();
+  // `seen` stops at a broken chain that loops; storage never writes one.
+  for (let current: FolderId | null | undefined = id; current != null && parents.has(current) && !seen.has(current); current = parents.get(current)) {
+    seen.add(current);
+    next.add(current);
+  }
+  return next;
+}

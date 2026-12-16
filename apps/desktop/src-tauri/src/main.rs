@@ -4,6 +4,7 @@ mod b64;
 mod commands;
 mod db;
 mod error;
+mod navigation;
 #[cfg(target_os = "linux")]
 mod window_frame;
 
@@ -11,14 +12,16 @@ use tauri::Manager;
 
 use crate::commands::oauth::{GoogleAuth, KeychainStore, OAuthClient};
 use crate::commands::vaults::{self, Vaults};
-use crate::commands::{app, categories, export, folders, links, notes, oauth, outbox, settings, sync};
+use crate::commands::import::DroppedFiles;
+use crate::commands::{app, categories, export, folders, import, links, notes, oauth, outbox, settings, sync};
 use crate::db::pool::DbPool;
 
 fn main() {
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_process::init());
+        .plugin(tauri_plugin_process::init())
+        .plugin(navigation::guard());
     // Self-updates only exist for the AppImage, which can replace its own file; .deb and .rpm
     // installs belong to the system's package manager. Without the plugin the app's update check
     // fails quietly and shows nothing.
@@ -29,6 +32,20 @@ fn main() {
     builder
         .manage(GoogleAuth { client: OAuthClient::from_build_env(), store: Box::new(KeychainStore) })
         .manage(DbPool::default())
+        .manage(DroppedFiles::default())
+        // The frontend reads dropped files through `import_read_dropped`, which only allows these
+        // paths. A window made from the config reports drops as window events, a child webview as
+        // webview events.
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+                window.state::<DroppedFiles>().replace(paths);
+            }
+        })
+        .on_webview_event(|webview, event| {
+            if let tauri::WebviewEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+                webview.state::<DroppedFiles>().replace(paths);
+            }
+        })
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
@@ -88,6 +105,8 @@ fn main() {
             sync::sync_merge_records,
             sync::sync_detach_folders,
             export::export_save,
+            import::import_dropped_entries,
+            import::import_read_dropped,
             links::link_open,
             oauth::oauth_sign_in,
             oauth::oauth_restore,

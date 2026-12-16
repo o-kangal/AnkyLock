@@ -1,8 +1,10 @@
 import { createSignal, Show, untrack, type Accessor } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import type { FolderId } from '@ankylock/core';
 import type { LogoFace } from '../../runtime/logoFace.js';
 import { AnkyLogo } from '../AnkyLogo.jsx';
 import { createDragDropManager } from '../../dnd/dragDropManager.js';
+import { useImport } from '../../import/importFiles.js';
 import type { WorkspaceStore } from '../../stores/workspaceStore.js';
 import { CategoryList } from './CategoryList.jsx';
 import { ContextMenu, type MenuTarget, type RenameNote } from './ContextMenu.jsx';
@@ -17,13 +19,20 @@ export interface SidebarProps {
   readonly renameNote?: RenameNote;
   /** Counts the requests (the shortcut) to open the tree's name filter. */
   readonly filterRequests?: Accessor<number>;
+  /** A folder the tree opens, with its ancestors (after an import into it). */
+  readonly reveal?: Accessor<{ readonly folderId: FolderId } | null>;
 }
 
 /** Left navigation: the logo, then categories, then the virtualized folder/note tree. */
 export function Sidebar(props: SidebarProps): JSX.Element {
   const [dropError, setDropError] = createSignal<string | null>(null);
   // One workspace store per opened vault; the sidebar is remounted with a new one.
-  const dnd = createDragDropManager(untrack(() => props.store), setDropError);
+  const imports = useImport();
+  const dnd = createDragDropManager(
+    untrack(() => props.store),
+    setDropError,
+    imports ? (candidates, target) => imports.drop(candidates, target) : undefined,
+  );
   const [menu, setMenu] = createSignal<{ item: MenuTarget; x: number; y: number } | null>(null);
   const openMenu = (event: MouseEvent, item: MenuTarget): void => {
     setMenu({ item, x: event.clientX, y: event.clientY });
@@ -71,6 +80,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
         dnd={dnd}
         onItemMenu={openMenu}
         {...(props.filterRequests ? { filterRequests: props.filterRequests } : {})}
+        {...(props.reveal ? { reveal: props.reveal } : {})}
       />
       <Show when={menu()}>
         {(open) => (

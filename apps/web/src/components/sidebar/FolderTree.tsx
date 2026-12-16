@@ -13,7 +13,7 @@ import { FilterButton, TreeFilter } from './TreeFilter.jsx';
 import { TOUCH_TARGET_PX, useNarrowScreen } from '../../layout/screen.js';
 import { longPress, RowMenuButton } from './rowMenu.jsx';
 import { createHover, itemRowHeight, itemStyle, rowStyle, tokens } from './styles.js';
-import { buildTreeRows, type TreeRow } from './treeRows.js';
+import { buildTreeRows, withAncestors, type TreeRow } from './treeRows.js';
 import { t } from '../../i18n/index.js';
 import { ariaBool } from '../aria.js';
 
@@ -23,6 +23,8 @@ export interface FolderTreeProps {
   readonly onItemMenu?: (event: MouseEvent, item: MenuTarget) => void;
   /** Counts the requests (the shortcut) to open the name filter and focus it. */
   readonly filterRequests?: Accessor<number>;
+  /** A folder to open, with every folder above it, e.g. where a file was just imported. */
+  readonly reveal?: Accessor<{ readonly folderId: FolderId } | null>;
 }
 
 /**
@@ -49,6 +51,12 @@ export function FolderTree(props: FolderTreeProps): JSX.Element {
     filterInput = undefined;
   };
   createEffect(() => props.filterRequests?.(), openFilter, { defer: true });
+  createEffect(
+    () => props.reveal?.() ?? null,
+    (request) => {
+      if (request) setExpanded((current) => withAncestors(current, props.store.state.folders, request.folderId));
+    },
+  );
 
   // Rows decrypt their titles when they first render; sorting or filtering by name needs every title first.
   createEffect(
