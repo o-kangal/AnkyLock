@@ -2,6 +2,20 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- Markdown notes (notes named like `plan.md`) show a live preview you edit in place: headings, bold, italic, strikethrough, inline code, code blocks, quotes, lists, dividers and links look as they read, while the lines with the cursor show their Markdown. Alt+P or the "Preview" button in the status bar turns it off and on for every Markdown note on the device; it starts on. HTML in a note is never rendered and images are never loaded: their alt text or address shows instead. The note itself stays plain Markdown text, synced and encrypted as before.
+- To-do lists: `- [ ]` and `- [x]` items show as checkboxes that tick with a click or a tap, or with Ctrl+Enter (⌘+Enter on macOS) on the item's line, and done items are struck through. Enter continues a list and ends it on an empty item; Tab and Shift+Tab indent and outdent list items.
+- An insert menu opens with `/` at the start of a line or after a space: to-do, bullet and numbered lists, headings 1 to 3, table, code block, quote, divider and link. Escape closes it and keeps the `/` as typed. A toolbar above Markdown notes has the same elements, and bold, italic, strikethrough, inline code and link, which also have shortcuts in Markdown notes: Ctrl+B, Ctrl+I, Ctrl+Shift+X, Ctrl+E and Ctrl+K (⌘ on macOS).
+- Tables: a table shows as a table in the preview, and as its Markdown, lined up in columns, while the cursor is in it; a click on a cell puts the cursor there. Tab and Shift+Tab move between cells and Enter moves down a row, adding a row at the end; Enter on an empty last row leaves the table. The toolbar adds and deletes rows and columns while the cursor is in a table.
+- The keyboard shortcut guide (F1) has a filter that finds shortcuts by name or by keys, and its groups open and close; they start closed.
+
+### Fixed
+
+- The keyboard shortcut guide no longer runs past the edge of narrow screens.
+
 ## [0.2.7] - 2026-12-16
 
 ### Added
