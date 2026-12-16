@@ -32,8 +32,8 @@ describe('shortcut keys', () => {
 
   it('lists the platform keys for tabs', () => {
     const tabs = (platform: 'web' | 'desktop') => shortcutGuide(platform, false)[0]?.entries.map((e) => e.keys[0]);
-    expect(tabs('web')).toEqual(['Alt+N', 'Alt+W', 'Alt+]', 'Alt+[', 'Alt+Z']);
-    expect(tabs('desktop')).toEqual(['Mod+N', 'Mod+W', 'Ctrl+Tab', 'Ctrl+Shift+Tab', 'Alt+Z']);
+    expect(tabs('web')).toEqual(['Alt+N', 'Alt+W', 'Alt+]', 'Alt+[', 'Alt+Z', 'Alt+P']);
+    expect(tabs('desktop')).toEqual(['Mod+N', 'Mod+W', 'Ctrl+Tab', 'Ctrl+Shift+Tab', 'Alt+Z', 'Alt+P']);
   });
 
   it('lists only the redo keys each platform has', () => {

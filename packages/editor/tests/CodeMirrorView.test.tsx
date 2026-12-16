@@ -1,7 +1,8 @@
 import { EditorView } from '@codemirror/view';
 import { createSignal, flush } from 'solid-js';
 import { render } from '@solidjs/web';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { ensureSyntaxTree } from '@codemirror/language';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { TRASHED_READ_ONLY_MESSAGE } from '@ankylock/core';
 import { REMOTE_ORIGIN, TEXT_FIELD, setNoteName } from '@ankylock/sync';
@@ -29,12 +30,19 @@ function docWith(text: string): Y.Doc {
   return doc;
 }
 
-function mount(initial: { doc: Y.Doc; active?: boolean; readOnly?: boolean; titles?: (string | null)[] }) {
+function mount(initial: {
+  doc: Y.Doc;
+  active?: boolean;
+  readOnly?: boolean;
+  titles?: (string | null)[];
+  markdown?: boolean[];
+}) {
   const [doc, setDoc] = createSignal(initial.doc);
   const [active, setActive] = createSignal(initial.active ?? true);
   const [readOnly, setReadOnly] = createSignal(initial.readOnly ?? false);
   const [theme, setTheme] = createSignal<ThemeId>('default-light');
   const [wrap, setWrap] = createSignal(false);
+  const [preview, setPreview] = createSignal(false);
   root = document.createElement('div');
   document.body.append(root);
   dispose = render(
@@ -45,6 +53,8 @@ function mount(initial: { doc: Y.Doc; active?: boolean; readOnly?: boolean; titl
         readOnly={readOnly()}
         theme={theme()}
         wordWrap={wrap()}
+        preview={preview()}
+        onMarkdownChange={(markdown) => initial.markdown?.push(markdown)}
         onTitleChange={(t) => initial.titles?.push(t)}
       />
     ),
@@ -63,6 +73,7 @@ function mount(initial: { doc: Y.Doc; active?: boolean; readOnly?: boolean; titl
     setReadOnly: now(setReadOnly),
     setTheme: now(setTheme),
     setWrap: now(setWrap),
+    setPreview: now(setPreview),
   };
 }
 
@@ -174,6 +185,33 @@ describe('CodeMirrorView', () => {
     setWrap(false);
     expect(wrapping()).toBe(false);
     expect(before.contentDOM.querySelector('.cm-line[style]')).toBeNull();
+  });
+
+  it('reports Markdown notes and toggles their preview without remounting', async () => {
+    const markdown: boolean[] = [];
+    const doc = docWith('# Title\nbody');
+    setNoteName(doc, 'notes.md');
+    const { setPreview } = mount({ doc, markdown });
+    expect(markdown).toEqual([false]);
+    // The Markdown language loads on first use.
+    await vi.waitFor(() => expect(markdown).toEqual([false, true]));
+    const before = view();
+    before.dispatch({ changes: { from: before.state.doc.length, insert: '!' }, selection: { anchor: before.state.doc.length + 1 } });
+    const firstLine = (): string => before.contentDOM.querySelector('.cm-line')?.textContent ?? '';
+    expect(firstLine()).toBe('# Title');
+
+    setPreview(true);
+    ensureSyntaxTree(before.state, before.state.doc.length, 5000);
+    before.dispatch({});
+    expect(view()).toBe(before);
+    expect(firstLine()).toBe('Title');
+    expect(before.state.selection.main.head).toBe(before.state.doc.length);
+
+    setPreview(false);
+    expect(firstLine()).toBe('# Title');
+    // Undo still reaches the edit made before the toggles.
+    undoManagerFor(doc.getText(TEXT_FIELD)).undo();
+    expect(before.state.doc.toString()).toBe('# Title\nbody');
   });
 
   it('takes focus on mount only when autoFocus is set', async () => {

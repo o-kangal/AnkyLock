@@ -5,7 +5,7 @@ import type { FolderId, NoteId } from '@ankylock/core';
 import { CodeMirrorView, type SearchLabels } from '@ankylock/editor';
 import { linkModifier, shortcutLabel, workspaceCommand, type Platform } from '../keyboard/shortcuts.js';
 import { touchSized, useNarrowScreen } from '../layout/screen.js';
-import { createWordWrapPreference } from '../preferences/devicePreferences.js';
+import { createPreviewPreference, createWordWrapPreference } from '../preferences/devicePreferences.js';
 import type { Runtime } from '../runtime/createRuntime.js';
 import { useTheme } from '../theme/colorScheme.js';
 import type { ExportScope } from '../export/exportPlan.js';
@@ -78,6 +78,10 @@ export function Workspace(props: {
   const store = untrack(() => props.runtime.store);
   const theme = useTheme();
   const wrap = createWordWrapPreference();
+  const preview = createPreviewPreference();
+  /** The open note is Markdown, as its editor reports it. */
+  const [markdown, setMarkdown] = createSignal(false);
+  const markdownOpen = (): boolean => doc() !== null && markdown();
   const narrow = useNarrowScreen();
   /** On narrow screens the sidebar is a drawer over the editor. */
   const [drawer, setDrawer] = createSignal(false);
@@ -157,6 +161,7 @@ export function Workspace(props: {
       const command = workspaceCommand(event, props.platform);
       const { tabs, activeTabIndex } = store.state;
       if (command === 'toggle-wrap') wrap.toggle();
+      else if (command === 'toggle-preview' && markdownOpen()) preview.toggle();
       else if (command === 'shortcut-guide') setGuide(true);
       else if (command === 'filter-tree') {
         if (narrow()) setDrawer(true);
@@ -373,6 +378,8 @@ export function Workspace(props: {
                     }}
                     searchLabels={searchLabels()}
                     searchRequests={searchRequests()}
+                    preview={preview.on()}
+                    onMarkdownChange={setMarkdown}
                     onTitleChange={(title) => store.setTitle(open().id, title)}
                   />
                 )}
@@ -405,6 +412,9 @@ export function Workspace(props: {
         <SyncStatusBar
           runtime={props.runtime}
           wordWrap={{ on: wrap.wordWrap, toggle: () => wrap.toggle(), shortcut: shortcutLabel('toggle-wrap', props.platform) }}
+          {...(markdownOpen()
+            ? { preview: { on: preview.on, toggle: () => preview.toggle(), shortcut: shortcutLabel('toggle-preview', props.platform) } }
+            : {})}
           theme={theme}
           shortcuts={{ open: () => setGuide(true), shortcut: shortcutLabel('shortcut-guide', props.platform) }}
           {...(props.about ? { onAbout: () => setAboutOpen(true) } : {})}

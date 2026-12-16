@@ -27,6 +27,7 @@ export function shortcutGuide(platform: Platform, apple: boolean): readonly Guid
         { action: 'guide.nextTab', keys: [shortcutKeys('next-tab', platform)] },
         { action: 'guide.previousTab', keys: [shortcutKeys('previous-tab', platform)] },
         { action: 'guide.wordWrap', keys: [shortcutKeys('toggle-wrap', platform)] },
+        { action: 'guide.markdownPreview', keys: [shortcutKeys('toggle-preview', platform)] },
       ],
     },
     {

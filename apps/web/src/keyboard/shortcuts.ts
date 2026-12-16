@@ -7,6 +7,7 @@ export type WorkspaceCommand =
   | 'next-tab'
   | 'previous-tab'
   | 'toggle-wrap'
+  | 'toggle-preview'
   | 'filter-tree'
   | 'shortcut-guide';
 
@@ -21,6 +22,8 @@ export function workspaceCommand(event: Keys, platform: Platform): WorkspaceComm
   if (event.key === 'F1' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) return 'shortcut-guide';
   // Alt+Z (as in VS Code) on both platforms: browsers leave it to the page.
   if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyZ') return 'toggle-wrap';
+  // Alt+P, the same way: P for preview.
+  if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.code === 'KeyP') return 'toggle-preview';
   if (platform === 'desktop') {
     if (!(event.ctrlKey || event.metaKey)) return null;
     switch (event.key.toLowerCase()) {
@@ -62,6 +65,7 @@ const KEYS: Record<Platform, Record<WorkspaceCommand, string>> = {
     'next-tab': 'Ctrl+Tab',
     'previous-tab': 'Ctrl+Shift+Tab',
     'toggle-wrap': 'Alt+Z',
+    'toggle-preview': 'Alt+P',
     'filter-tree': 'Mod+Shift+F',
     'shortcut-guide': 'F1',
   },
@@ -71,6 +75,7 @@ const KEYS: Record<Platform, Record<WorkspaceCommand, string>> = {
     'next-tab': 'Alt+]',
     'previous-tab': 'Alt+[',
     'toggle-wrap': 'Alt+Z',
+    'toggle-preview': 'Alt+P',
     'filter-tree': 'Alt+Shift+F',
     'shortcut-guide': 'F1',
   },

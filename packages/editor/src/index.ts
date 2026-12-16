@@ -13,6 +13,8 @@ export {
   type ThemeId,
 } from './extensions/themes.js';
 export { detectLanguage, noteLanguage } from './extensions/language.js';
+export { isMarkdown, markdownListener } from './extensions/markdown/language.js';
+export { markdownPreview } from './extensions/markdown/preview.js';
 export { findLinks, isOpenableUrl, links, type LinkLabels, type LinkModifier, type LinkOptions } from './extensions/links.js';
 export { noteSearch, type SearchLabels, type SearchPhrase } from './extensions/search.js';
 export { titleListener } from './extensions/title.js';

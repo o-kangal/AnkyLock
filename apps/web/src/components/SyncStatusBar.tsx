@@ -58,7 +58,7 @@ type BarButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
   readonly compact?: boolean | undefined;
   /** Danger actions keep the danger color. */
   readonly danger?: boolean;
-  /** A toggle that is on (Word wrap). */
+  /** A toggle that is on (Word wrap, Preview). */
   readonly pressed?: boolean;
 };
 
@@ -131,7 +131,7 @@ function BackupLabel(props: { readonly text: string | null; readonly compact: bo
  * Non-intrusive status line (SPEC §7): the open vault, sign-in, relay connection and Drive backup
  * state. Sync problems never block local editing; they only show up here.
  */
-export interface WordWrapToggle {
+export interface BarToggle {
   readonly on: () => boolean;
   readonly toggle: () => void;
   /** e.g. "Alt+Z", shown on the button so the shortcut is discoverable. */
@@ -140,7 +140,9 @@ export interface WordWrapToggle {
 
 export function SyncStatusBar(props: {
   readonly runtime: Runtime;
-  readonly wordWrap?: WordWrapToggle;
+  readonly wordWrap?: BarToggle;
+  /** Markdown live preview; only passed while a Markdown note is open. */
+  readonly preview?: BarToggle;
   readonly theme?: ThemePreference;
   /** Opens the keyboard shortcut guide; not shown on narrow (touch) screens. */
   readonly shortcuts?: { readonly open: () => void; readonly shortcut: string };
@@ -319,6 +321,22 @@ export function SyncStatusBar(props: {
           {(open) => (
             <BarButton compact={props.compact} aria-label={t('about.title')} title={t('about.title')} onClick={() => open()()}>
               <span aria-hidden="true">ⓘ</span>
+            </BarButton>
+          )}
+        </Show>
+        <Show when={props.preview}>
+          {(preview) => (
+            <BarButton
+              compact={props.compact}
+              pressed={preview().on()}
+              {...(props.compact ? { 'aria-label': t('sync.previewLabel', { shortcut: preview().shortcut }) } : {})}
+              title={t('sync.previewTitle')}
+              onClick={() => preview().toggle()}
+            >
+              <span aria-hidden="true">M↓</span>
+              <Show when={!props.compact}>
+                <span>{t('sync.preview', { shortcut: preview().shortcut })}</span>
+              </Show>
             </BarButton>
           )}
         </Show>

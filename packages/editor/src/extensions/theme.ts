@@ -83,6 +83,22 @@ export function editorTheme(id: ThemeId, fontSizePx = 14): Extension {
         backgroundColor: p.selection,
       },
       '.cm-link': { color: p.link, textDecoration: 'underline' },
+      // Markdown live preview (see `markdownPreview`).
+      '.cm-md-h1': { fontSize: '1.6em' },
+      '.cm-md-h2': { fontSize: '1.4em' },
+      '.cm-md-h3': { fontSize: '1.2em' },
+      '.cm-md-h4': { fontSize: '1.1em' },
+      '.cm-line.cm-md-quote': { borderLeft: `3px solid ${p.tooltipBorder}`, paddingLeft: '10px', color: p.gutterForeground },
+      '.cm-md-codeblock': { backgroundColor: p.gutterBackground },
+      '.cm-md-code': { backgroundColor: p.gutterBackground, borderRadius: '3px' },
+      '.cm-md-bullet': { color: p.gutterForeground },
+      '.cm-md-hr': {
+        backgroundImage: `linear-gradient(${p.tooltipBorder}, ${p.tooltipBorder})`,
+        backgroundSize: '100% 1px',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+      },
+      '.cm-md-image': { color: p.gutterForeground, fontStyle: 'italic' },
       '.cm-tooltip': {
         backgroundColor: p.tooltipBackground,
         color: p.foreground,
