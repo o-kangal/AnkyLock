@@ -369,6 +369,35 @@ main,
   border-radius: var(--radius-panel);
   border: 1px solid var(--border);
 }
+/* Two 3:2 shots and a 1:2 phone shot side by side come out the same height at 3fr 3fr 1fr. */
+.gallery {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: 3fr 3fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.gallery figure {
+  margin: 0;
+}
+.gallery .screenshot {
+  margin-top: 0;
+}
+.gallery figcaption {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .gallery .phone {
+    max-width: 260px;
+  }
+}
 
 .columns {
   display: grid;

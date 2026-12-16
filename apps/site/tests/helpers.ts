@@ -1,7 +1,11 @@
 import type { Release } from '../src/release.js';
 import { renderSite, type AssetSources } from '../src/render.js';
 
-export const SOURCES: AssetSources = { styles: '/src/site.css', script: '/src/main.ts', icon: '/media/icon.png', screenshot: '/media/shot.png' };
+export const SOURCES: AssetSources = { styles: '/src/site.css', script: '/src/main.ts', icon: '/media/icon.png', screenshot: '/media/shot.png',
+  shotLight: '/media/light.png',
+  shotCode: '/media/code.png',
+  shotPhone: '/media/phone.png',
+};
 
 export const RELEASE: Release = {
   version: '1.2.0',

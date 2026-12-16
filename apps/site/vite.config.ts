@@ -8,6 +8,13 @@ const here = import.meta.dirname;
 const generated = resolve(here, '.generated');
 const pagesDir = join(generated, 'pages');
 const publicDir = join(generated, 'public');
+/** Screenshots from `docs/screenshots` (made by `pnpm screenshots`), served from `/media`. */
+const SCREENSHOTS = {
+  screenshot: '/media/workspace-dark.png',
+  shotLight: '/media/markdown-light.png',
+  shotCode: '/media/code-dracula.png',
+  shotPhone: '/media/phone-dark.png',
+} as const;
 
 /** The latest GitHub release; a failure stops a CI build but only warns locally (offline work). */
 async function latestRelease(): Promise<Release | null> {
@@ -40,7 +47,7 @@ export default defineConfig(async () => {
     styles: '/src/styles/site.css',
     script: '/src/client/main.ts',
     icon: '/media/icon-192.png',
-    screenshot: '/media/workspace-dark.png',
+    ...SCREENSHOTS,
   });
   rmSync(generated, { recursive: true, force: true });
   for (const { file, content } of files) {
@@ -54,7 +61,7 @@ export default defineConfig(async () => {
   symlinkSync(join(here, 'src'), join(pagesDir, 'src'), 'junction');
   mkdirSync(join(pagesDir, 'media'));
   copyFileSync(resolve(here, '../web/public/icons/icon-192.png'), join(pagesDir, 'media/icon-192.png'));
-  copyFileSync(resolve(here, '../../docs/screenshots/workspace-dark.png'), join(pagesDir, 'media/workspace-dark.png'));
+  for (const path of Object.values(SCREENSHOTS)) copyFileSync(resolve(here, `../../docs${path.replace('/media', '/screenshots')}`), join(pagesDir, path));
 
   return {
     root: pagesDir,

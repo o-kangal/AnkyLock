@@ -100,6 +100,20 @@ describe('site pages', () => {
     expect(page('tr/download/index.html').querySelector('script[type="module"]')?.getAttribute('src')).toBe(SOURCES.script);
   });
 
+  it('shows the screenshots on the home pages, sized, lazy and described in the page language', () => {
+    for (const [file, light] of [
+      ['index.html', 'The same Markdown note in the GitHub Light theme.'],
+      ['tr/index.html', 'Aynı Markdown notu GitHub Light temasında.'],
+    ] as const) {
+      const images = Array.from(page(file).querySelectorAll('img.screenshot'));
+      expect(images.map((img) => img.getAttribute('src'))).toEqual([SOURCES.screenshot, SOURCES.shotLight, SOURCES.shotCode, SOURCES.shotPhone]);
+      expect(images.every((img) => img.getAttribute('loading') === 'lazy' && img.hasAttribute('width') && img.hasAttribute('height'))).toBe(true);
+      expect(images.every((img) => (img.getAttribute('alt') ?? '') !== '')).toBe(true);
+      expect(images[1]?.getAttribute('alt')).toBe(light);
+      expect(page(file).querySelectorAll('.gallery figcaption')).toHaveLength(3);
+    }
+  });
+
   it('leads back home from every other page, in its language', () => {
     expect(page('index.html').querySelector('.back')).toBeNull();
     expect(page('privacy/index.html').querySelector('.back a')?.getAttribute('href')).toBe('/');

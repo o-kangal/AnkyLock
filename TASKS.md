@@ -1281,6 +1281,23 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test
 ```
 
+### Task 17f: Landing Site and Screenshots for 0.3.0
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Site/Docs
+- **Read-Only Context Files:** `apps/site/src/content/home.ts`, `apps/site/vite.config.ts`, `tests/playwright.config.ts`, `tests/browser/{steps,import.pw}.ts`
+- **Target Files (Create/Modify):**
+  - `tests/screenshots/` and `tests/playwright.screenshots.config.ts` (a script that makes the screenshots), `package.json` and `tests/package.json` (`pnpm screenshots`)
+  - `docs/screenshots/` (the images), `README.md`
+  - `apps/site/src/content/home.ts`, `apps/site/src/i18n/{en,tr}.ts`, `apps/site/src/styles/site.css`, `apps/site/vite.config.ts` and the asset list it serves, `apps/site/tests/`
+- **Step-by-Step Instructions:**
+  1. The site's feature cards date from 0.2.0 and its one screenshot from Task 13c. Decisions (user, 2026-12-16): a new "Markdown notes" card (preview, to-dos, `/` menu and toolbar, tables); the editor card names the color themes; the export card covers import too.
+  2. `pnpm screenshots` drives the production web app with Playwright in Chromium: creates a vault, imports made-up demo notes (English, no real data) into folders, and writes the images to `docs/screenshots/`. Main image: a Markdown note in preview in the default dark theme. Gallery: the same note in a light theme, a code note in another color theme, and the narrow-screen (phone) layout.
+  3. The home page shows the main image under the features and the gallery below it, with alt text in both languages; images load lazily with their sizes set, under the site's CSP (no inline styles). README shows the new main image.
+- **Verification:**
+``` bash
+pnpm screenshots && pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
 ---
 
 ## 0.3.1: Code Completion
@@ -1390,5 +1407,6 @@ Task 1 (Workspace & Config)
                                                                                                                    └──► Task 17c (Insert Menu & Toolbar)
                                                                                                                            └──► Task 17d (Tables)
                                                                                                                                    └──► Task 17e (Shortcut Guide Filter)
+                                                                                                                                           └──► Task 17f (Landing Site for 0.3.0)
                                                                                                    └──► Task 18a (Completion in Code Notes, 0.3.1; after 17c)
 ``` 

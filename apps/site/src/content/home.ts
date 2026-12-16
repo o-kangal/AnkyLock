@@ -7,7 +7,13 @@ import { linkTo } from '../pages.js';
 import { structuredData } from '../seo.js';
 import { APP_URL, docUrl, REPO_URL } from '../site.js';
 
-const FEATURES = ['scratchpad', 'organize', 'sync', 'offline', 'vaults', 'export', 'editor'] as const;
+const FEATURES = ['scratchpad', 'markdown', 'organize', 'sync', 'offline', 'vaults', 'export', 'editor'] as const;
+/** Below the main screenshot; the phone one is portrait (1 : 2), the others 3 : 2. */
+const GALLERY = [
+  { asset: 'shotLight', key: 'light', width: 1800, height: 1200 },
+  { asset: 'shotCode', key: 'code', width: 1800, height: 1200 },
+  { asset: 'shotPhone', key: 'phone', width: 780, height: 1560 },
+] as const;
 const STEPS = ['passphrase', 'key', 'encrypt', 'drive'] as const;
 const PROMISES = ['nobody', 'key', 'tracking', 'open'] as const;
 const LIMITS = ['recovery', 'device', 'metadata'] as const;
@@ -37,7 +43,15 @@ export function homePage(ctx: PageContext): string {
   <ul class="cards">
     ${FEATURES.map((f) => html`<li class="card"><h3>${say(`features.${f}.title`)}</h3><p>${say(`features.${f}.text`)}</p></li>`)}
   </ul>
-  <img class="screenshot" src="${ctx.asset('screenshot')}" width="1600" height="1067" loading="lazy" decoding="async" alt="${say('features.screenshot')}">
+  <img class="screenshot" src="${ctx.asset('screenshot')}" width="1800" height="1200" loading="lazy" decoding="async" alt="${say('features.screenshot')}">
+  <ul class="gallery">
+    ${GALLERY.map(
+      (g) => html`<li class="${g.key === 'phone' ? 'phone' : 'wide'}"><figure>
+      <img class="screenshot" src="${ctx.asset(g.asset)}" width="${String(g.width)}" height="${String(g.height)}" loading="lazy" decoding="async" alt="${say(`gallery.${g.key}.alt`)}">
+      <figcaption>${say(`gallery.${g.key}.caption`)}</figcaption>
+    </figure></li>`,
+    )}
+  </ul>
 </section>
 
 <section class="section" aria-labelledby="how">

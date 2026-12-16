@@ -2,7 +2,7 @@ import { downloadPage } from './content/download.js';
 import { homePage } from './content/home.js';
 import { privacyPage } from './content/privacy.js';
 import { termsPage } from './content/terms.js';
-import type { AssetPath, PageContext } from './layout.js';
+import type { AssetName, AssetPath, PageContext } from './layout.js';
 import { siteHeaders } from './headers.js';
 import { faviconSvg } from './logo.js';
 import { notFoundPage } from './content/notFound.js';
@@ -17,12 +17,7 @@ export interface SiteFile {
 }
 
 /** The bundled sources, as root-relative URLs of the folder the pages are written to. */
-export interface AssetSources {
-  readonly styles: string;
-  readonly script: string;
-  readonly icon: string;
-  readonly screenshot: string;
-}
+export type AssetSources = Readonly<Record<AssetName, string>>;
 
 /** Every page in every language it exists in, plus the favicon, crawler files and Cloudflare's `_headers`. */
 export function renderSite(release: Release | null, sources: AssetSources): SiteFile[] {

@@ -27,6 +27,9 @@ export const tr: Messages = {
   'features.title': 'Neler yapar',
   'features.scratchpad.title': 'Kendini kaydeden bir karalama defteri',
   'features.scratchpad.text': 'Bir sekme açın ve yazın. Her sekme siz yazarken kaydedilir; ilk satırı başlığı olur, dilerseniz kendi adını da verebilirsiniz.',
+  'features.markdown.title': 'Göründüğü gibi Markdown notları',
+  'features.markdown.text':
+    'Bir nota plan.md gibi bir ad verin, siz düzenlerken okunacağı gibi görünsün: başlıklar, tıklayarak işaretlenen yapılacak listeleri, tablolar, linkler ve kod. Öğe menüsü için / yazın ya da araç çubuğunu kullanın. Notun kendisi düz Markdown olarak kalır.',
   'features.organize.title': 'Klasörler, kategoriler, Arşiv ve Çöp Kutusu',
   'features.organize.text': 'Üç seviyeye kadar klasörler, kendi kategorileriniz ve 28 gün sonra kendini boşaltan bir Çöp Kutusu.',
   'features.sync.title': 'Kendi Google Drive’ınız üzerinden eşitleme',
@@ -38,11 +41,17 @@ export const tr: Messages = {
   'features.vaults.text': 'İş ve kişisel notlarınızı ayrı tutun; her kasanın kendi parolası ve anahtarı olur.',
   'features.export.title': 'Notlarınız, dosyalarınız',
   'features.export.text':
-    'Bir notu, bir klasörü ya da bütün bir kasayı istediğiniz an düz metin olarak dışa aktarın; isterseniz AES-256 korumalı bir zip içinde.',
+    'Metin dosyalarını pencereye bırakarak ya da seçerek içe aktarın. Bir notu, bir klasörü ya da bütün bir kasayı istediğiniz an düz metin olarak dışa aktarın; isterseniz AES-256 korumalı bir zip içinde.',
   'features.editor.title': 'Kod ve hızlı notlar için',
   'features.editor.text':
-    'JetBrains Mono ile bir kod editörü: 140’tan fazla dilde sözdizimi renklendirme, bul ve değiştir, çoklu imleç, Tab ile girinti, satır kaydırma ve tıklanabilir linkler. Açık ve koyu tema, Türkçe ve İngilizce.',
-  'features.screenshot': 'Koyu temada AnkyLock çalışma alanı: solda klasörler, editörde açık bir not.',
+    'JetBrains Mono ile bir kod editörü: 140’tan fazla dilde sözdizimi renklendirme, bul ve değiştir, çoklu imleç, Tab ile girinti, satır kaydırma ve tıklanabilir linkler. GitHub ve Solarized’dan Dracula ve Nord’a on bir renk teması. Türkçe ve İngilizce.',
+  'features.screenshot': 'Koyu temada AnkyLock çalışma alanı: solda klasörler, önizlemede yapılacaklar listesi ve tablo içeren bir Markdown notu.',
+  'gallery.light.alt': 'Aynı Markdown notu GitHub Light temasında.',
+  'gallery.light.caption': 'Açık tema (GitHub Light)',
+  'gallery.code.alt': 'Dracula temasında sözdizimi renklendirmeli bir TypeScript notu.',
+  'gallery.code.caption': 'Kod notları (Dracula)',
+  'gallery.phone.alt': 'Telefonda web uygulaması: araç çubuğuyla Markdown notu.',
+  'gallery.phone.caption': 'Telefonda',
 
   'how.title': 'Nasıl çalışır',
   'how.lead': 'Şifreleme, hiçbir şey kaydedilmeden ya da gönderilmeden önce cihazınızda yapılır.',

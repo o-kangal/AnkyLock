@@ -14,7 +14,8 @@
     "test": "pnpm -r run test",
     "build": "pnpm -r run build",
     "notices": "node scripts/third-party-notices.mjs",
-    "build:check": "node scripts/check-build.ts"
+    "build:check": "node scripts/check-build.ts",
+    "screenshots": "pnpm --filter @ankylock/e2e screenshots"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
