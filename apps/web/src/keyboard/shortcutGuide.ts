@@ -68,6 +68,7 @@ export function shortcutGuide(platform: Platform, apple: boolean): readonly Guid
         // Mod+Y is not redo on Apple platforms.
         { action: 'guide.redo', keys: apple ? ['Mod+Shift+Z'] : ['Mod+Y', 'Mod+Shift+Z'] },
         { action: 'guide.openLink', keys: ['Mod+Click'] },
+        { action: 'guide.importFiles', keys: ['Drag'] },
         { action: 'guide.guide', keys: [shortcutKeys('shortcut-guide', platform)] },
       ],
     },

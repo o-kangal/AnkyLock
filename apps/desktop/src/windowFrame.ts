@@ -13,7 +13,7 @@ export type FrameTokens = Pick<typeof tokens, 'background' | 'border' | 'radiusP
 export const drawsWindowCorners = (userAgent: string = navigator.userAgent): boolean =>
   /Linux/.test(userAgent) && !/Android/.test(userAgent);
 
-/** Marks the page so the theme leaves its background transparent (see `applyColorScheme`). */
+/** Marks the page so the theme leaves its background transparent (see `applyTheme`). */
 export const TRANSPARENT_WINDOW_ATTRIBUTE = 'data-transparent-window';
 
 /**

@@ -48,6 +48,8 @@ const COMMANDS: &[&str] = &[
     "sync_merge_records",
     "sync_detach_folders",
     "export_save",
+    "import_dropped_entries",
+    "import_read_dropped",
     "link_open",
     "oauth_sign_in",
     "oauth_restore",

@@ -3,13 +3,16 @@ import type { JSX } from '@solidjs/web';
 import { MAX_VAULT_NAME_LENGTH, type Runtime } from '../runtime/createRuntime.js';
 import { touchSized, useNarrowScreen } from '../layout/screen.js';
 import { useExport } from '../export/saveFile.js';
+import { useImport } from '../import/importFiles.js';
+import { DARK_THEMES, LIGHT_THEMES } from '@ankylock/editor';
 import { THEME_CHOICES, ThemeContext } from '../theme/colorScheme.js';
 import { buttonStyle, fieldStyle, tokens } from './sidebar/styles.js';
 import { chooseLocale, LOCALE_CHOICES, localeChoice, t, type LocaleChoice } from '../i18n/index.js';
 import { themeLabel, ThemeIcon } from './ThemeIcon.jsx';
+import { ThemePicker } from './ThemePicker.jsx';
 import { ariaBool } from './aria.js';
 
-export type VaultSettingsView = 'menu' | 'remove' | 'delete' | 'wipe' | 'relay';
+export type VaultSettingsView = 'menu' | 'appearance' | 'remove' | 'delete' | 'wipe' | 'relay';
 
 const baseField: JSX.CSSProperties = {
   display: 'block',
@@ -28,7 +31,7 @@ const localeLabel = (choice: LocaleChoice): string => (choice === 'en' ? 'Englis
  * Removing asks for confirmation that spells out what happens to the notes; deleting everywhere,
  * and removing a vault that has no copy in Google Drive, ask for the vault's name to be typed.
  * The danger zone also deletes all AnkyLock data from Google Drive, confirmed by typing DELETE
- * (in the current language). Theme and language are preferences of this device.
+ * (in the current language). Theme, color themes and language are preferences of this device.
  */
 export function VaultSettings(props: {
   readonly runtime: Runtime;
@@ -38,6 +41,7 @@ export function VaultSettings(props: {
   const narrow = useNarrowScreen();
   const theme = useContext(ThemeContext);
   const openExport = useExport();
+  const imports = useImport();
   const field = (): JSX.CSSProperties => touchSized({ ...fieldStyle, ...baseField }, narrow());
   const button = (): JSX.CSSProperties => touchSized({ ...buttonStyle, ...baseField, 'text-align': 'left' }, narrow());
   const danger = (): JSX.CSSProperties => ({ ...button(), color: tokens.danger });
@@ -117,6 +121,21 @@ export function VaultSettings(props: {
               {t('settings.backUpAgain')}
             </button>
           </Show>
+          <Show when={imports}>
+            {(actions) => (
+              <button
+                type="button"
+                disabled={busy()}
+                style={button()}
+                onClick={() => {
+                  props.onClose();
+                  actions().pick({ kind: 'root' });
+                }}
+              >
+                {t('settings.importFiles')}
+              </button>
+            )}
+          </Show>
           <Show when={openExport}>
             {(open) => (
               <button
@@ -166,6 +185,11 @@ export function VaultSettings(props: {
               </div>
             )}
           </Show>
+          <Show when={theme}>
+            <button type="button" style={button()} onClick={() => open('appearance')}>
+              {t('settings.colorThemes')}
+            </button>
+          </Show>
           <div role="group" aria-label={t('settings.language')} style={{ 'margin-top': '10px' }}>
             <span style={{ color: tokens.muted, 'font-size': '12px' }}>{t('settings.languageThisDevice')}</span>
             <div style={{ display: 'flex', gap: '4px', 'margin-top': '6px' }}>
@@ -211,6 +235,33 @@ export function VaultSettings(props: {
           >
             {t('settings.wipeMenu')}
           </button>
+        </Match>
+        <Match when={view() === 'appearance' && theme}>
+          {(current) => (
+            <div>
+              <strong>{t('settings.appearance')}</strong>
+              <p role="note" style={{ margin: '6px 0', color: tokens.muted }}>
+                {t('settings.appearanceIntro')}
+              </p>
+              <ThemePicker
+                label={t('settings.lightTheme')}
+                name="light-theme"
+                themes={LIGHT_THEMES}
+                chosen={current().lightTheme()}
+                onChoose={(id) => current().chooseLight(id)}
+              />
+              <ThemePicker
+                label={t('settings.darkTheme')}
+                name="dark-theme"
+                themes={DARK_THEMES}
+                chosen={current().darkTheme()}
+                onChoose={(id) => current().chooseDark(id)}
+              />
+              <button type="button" style={button()} onClick={() => open('menu')}>
+                {t('common.back')}
+              </button>
+            </div>
+          )}
         </Match>
         <Match when={view() === 'relay'}>
           <form

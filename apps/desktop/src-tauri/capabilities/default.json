@@ -17,6 +17,7 @@
     "links",
     "app",
     "export",
+    "import",
     "updater:default",
     "process:allow-restart"
   ]

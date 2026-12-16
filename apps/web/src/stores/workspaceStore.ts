@@ -406,6 +406,13 @@ export function createWorkspaceStore(deps: WorkspaceDeps) {
       });
     },
 
+    /** A new note without a tab, e.g. for an imported file; it is a scratchpad until moved into place. */
+    async createNote(): Promise<Result<NoteId>> {
+      const id = newId() as NoteId;
+      const created = await change(async () => putNote(await storage.createNote(id)));
+      return created.ok ? ok(id) : created;
+    },
+
     openNote(noteId: NoteId): void {
       const index = state.tabs.findIndex((t) => t.noteId === noteId);
       if (index >= 0) setActiveTab(index);

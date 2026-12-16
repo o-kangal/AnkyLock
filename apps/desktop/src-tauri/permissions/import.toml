@@ -1,0 +1,5 @@
+# Importing files dropped on the window: only paths of the last drop can be read.
+[[set]]
+identifier = "import"
+description = "Read the files the user dropped on the window, to import them as notes."
+permissions = ["allow-import-dropped-entries", "allow-import-read-dropped"]

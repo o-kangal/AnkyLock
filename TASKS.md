@@ -1127,6 +1127,58 @@ pnpm install --frozen-lockfile && pnpm -r run typecheck && pnpm -r run lint && p
 pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && cargo clippy --workspace --all-targets && cargo test --workspace
 ```
 
+### Task 16a: Import Text Files (Picker and Drag-and-Drop)
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/Desktop
+- **Read-Only Context Files:** `packages/core/src/constants.ts` (`MAX_NOTE_PLAINTEXT_BYTES`, `MAX_NOTE_NAME_LENGTH`), `packages/sync/src/crdt/noteName.ts`, `packages/editor/src/extensions/language.ts`, `apps/web/src/stores/workspaceStore.ts`, `apps/web/src/runtime/createRuntime.ts` (`openDoc`), `apps/web/src/dnd/dragDropManager.ts`, `apps/web/src/export/` (worker pattern, name rules), `apps/desktop/src-tauri/tauri.conf.json`
+- **Target Files (Create/Modify):**
+  - `apps/web/src/import/` (file reading and validation, a Dedicated Web Worker for decoding)
+  - `apps/web/src/stores/workspaceStore.ts`, `apps/web/src/runtime/createRuntime.ts`
+  - `apps/web/src/components/Workspace.tsx`, `apps/web/src/components/sidebar/{ContextMenu,FolderTree,CategoryList}.tsx`, `apps/web/src/components/VaultSettings.tsx` (vault menu entry), the shortcut guide
+  - `apps/desktop/src/{App.tsx,fileDrops.ts}`, `apps/desktop/src-tauri/src/{main.rs,navigation.rs,commands/import.rs}`, its permission and capability entries
+  - `apps/web/src/i18n/{en,tr}.ts`
+  - tests in `apps/web/tests/` and `tests/` (e2e)
+- **Step-by-Step Instructions:**
+  1. Import plain text files as notes, from an "Import file…" entry (the vault menu and the tree's context menu for folders and categories) that opens the system file picker, and by dropping files from the OS onto the app. Several files at once are allowed; each one becomes its own note. Folders are not imported (a dropped directory is skipped with a message).
+  2. Limits: at most `MAX_NOTE_PLAINTEXT_BYTES` (10 MB) per file, checked before reading. The content must be valid UTF-8 (`TextDecoder` with `fatal: true`) without NUL bytes; anything else counts as binary and is skipped. Strip a UTF-8 BOM and normalize CRLF/CR to LF. Read and decode in a Web Worker, never on the main thread.
+  3. The note's name is the file name, extension included, cut to `MAX_NOTE_NAME_LENGTH`, so syntax highlighting picks the language as it does for a renamed note. An imported note is a named, regular note, not an `Untitled-N` scratchpad. Its text goes in through the note's Y.Doc like typed text, so it is encrypted, persisted, synced and backed up the usual way; no plaintext outside the existing pipeline.
+  4. Where it lands: dropped on a folder row, into that folder; on a category row, into that category with no folder; elsewhere (editor, empty tree, picker from the vault menu), at the top of the current view like the tree's `root` drop target. In All Notes, Uncategorized, Archive and Trash that means no folder and no category. Dropping files never triggers the internal note/folder move (keep the private `DRAG_MIME` check).
+  5. The last imported note opens in a tab, and the folder it went into opens in the tree with every folder above it, so the new note is visible there. Skipped files (too large, binary, directory, read error) are listed in one short message with the reason for each; the others are still imported.
+  6. Desktop: WebKitGTK shows a file drag to the page but never hands it the dropped files, so the desktop app takes OS file drops through Tauri's drag-and-drop event and reads them with IPC commands that only accept the paths of the last drop. The drop target is the tree row under the pointer. A navigation guard keeps the window on the app, so an unhandled drop can never open a file in its place. Confirm the sidebar's internal drag-and-drop and tab reordering still work in WebKitGTK.
+  7. All strings in English and Turkish; the shortcut guide mentions drag-and-drop import; a visible drop highlight while files are dragged over the window.
+  8. Test validation (size, invalid UTF-8, NUL, BOM, CRLF), naming (extension kept, length cut), target resolution per view and row, the skipped-files message, and that file drops never move tree items.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check && bash .claude/skills/crypto-audit/scripts/scan.sh apps/web/src/import
+```
+
+### Task 16b: Editor and App Color Themes
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/UI
+- **Read-Only Context Files:** `apps/web/src/theme/{colorScheme,fonts}.ts`, `packages/editor/src/extensions/theme.ts`, `apps/web/src/preferences/devicePreferences.ts`, `apps/web/src/main.tsx`, `apps/desktop/src/index.tsx`, `apps/web/src/components/{SyncStatusBar,VaultSettings,ThemeIcon}.tsx`, `THIRD_PARTY_NOTICES.md`
+- **Target Files (Create/Modify):**
+  - `packages/editor/src/extensions/theme.ts` and a theme registry (editor palette and syntax colors per theme)
+  - `apps/web/src/theme/colorScheme.ts` (app colors per theme, preferences)
+  - `apps/web/src/main.tsx`, `apps/desktop/src/index.tsx` (paint the chosen theme before first render)
+  - `apps/web/src/components/VaultSettings.tsx` (an Appearance section with the pickers)
+  - `apps/web/src/i18n/{en,tr}.ts`, `THIRD_PARTY_NOTICES.md`
+  - `apps/web/tests/colorScheme.test.tsx`, `packages/editor/tests/` theme tests
+- **Step-by-Step Instructions:**
+  1. Keep the mode choice (System, Light, Dark) as it is, in the status bar and the vault menu. Add two per-device preferences, the light theme and the dark theme; the mode picks which one is shown, and System still switches live with the OS. Unknown stored values fall back to the default.
+  2. Themes, each with app colors (every `ThemeColors` token), the editor palette and the syntax colors:
+     - Light: Default (Light+, today's colors), GitHub Light, Solarized Light, Catppuccin Latte.
+     - Dark: Default (Dark+, today's colors), GitHub Dark, Solarized Dark, Catppuccin Mocha, Dracula, One Dark, Nord.
+  3. Take the colors from each theme's official MIT-licensed source and record where each palette came from; derive app tokens the theme doesn't define (hover, active, field and button backgrounds) from its own colors. App text and muted text must reach WCAG AA (4.5:1) on their backgrounds; syntax colors stay as the theme defines them.
+  4. Add each theme's license and copyright to `THIRD_PARTY_NOTICES.md`.
+  5. An Appearance section in the vault settings with a light-theme and a dark-theme picker; each option shows a small swatch (background, text, accent, a few syntax colors) and is keyboard and screen-reader usable, with 40 px touch targets on narrow screens. Changing a theme applies at once, with no reload and without remounting the editor.
+  6. Apply the chosen theme before first paint on web and desktop (no flash), and keep `color-scheme`, the PWA `theme-color`, the desktop title bar and the font weight per scheme in step.
+  7. No new global CSS; colors stay CSS custom properties set inline on the root, as today.
+  8. Test the preferences (defaults, persistence, fallback), mode and theme together under System changes, the AA contrast of every theme's text and muted colors, that every theme defines every token, and the picker.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
 ---
 
 ## Later (Not Planned Yet)
@@ -1135,6 +1187,8 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && cargo clippy --
 - **Windows and macOS releases:** signed MSI/NSIS for Windows (system rounded corners, see 12l) and a signed, notarized DMG for macOS (transparent rounded window), both with the updater.
 - **Flatpak** on Flathub.
 - **Donation button** on the site and in the app.
+- **Plain text editor (planned for 0.2.8):** open a text file from the file manager (AnkyLock as the default app for `.md`, `.js` and the like) in a vault-less editor window, edit it and save it back with Ctrl+S, with no vault, sync or backup involved. Undecided: a mode inside AnkyLock built as a self-contained module (separate entry and window, no vault/crypto imports), or a separate app in this monorepo ("AnkyText"; check the name first). "Save to vault" is not needed: dropping the file on AnkyLock already imports it.
+- **Custom color themes (someday, after 0.2.8):** a panel to make one's own theme, starting from a copy of an existing one. Ask for 6 to 8 base colors (background, text, accent, keyword, string, comment, function, type) and derive the rest as the built-in themes do, with an Advanced section for every color; preview live; warn, without blocking, when text or muted text falls below WCAG AA. Stored on this device like the other theme preferences, with JSON export and import (optionally importing a VS Code theme JSON). Accept only `#rrggbb`, `#rrggbbaa` and `rgba(…)` values, since they end up in CodeMirror's generated CSS, and reuse one custom theme slot while previewing, since every highlight style definition mints new CSS classes.
 - **Change a vault's passphrase (re-key):** re-encrypt the vault under a new key, which also raises vaults created before Task 13b from 100,000 to 600,000 PBKDF2 iterations; other devices then open the vault again with the new passphrase.
 
 ---
@@ -1204,4 +1258,6 @@ Task 1 (Workspace & Config)
                                                                                    ├──► Task 15a (Migrate to Solid 2)
                                                                                    ├──► Task 15b (Move to pnpm 12)
                                                                                    └──► Task 15c (About AnkyLock)
+                                                                                           ├──► Task 16a (Import Text Files, 0.2.7)
+                                                                                           └──► Task 16b (Color Themes, 0.2.7)
 ``` 

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { TRASHED_READ_ONLY_MESSAGE } from '@ankylock/core';
 import { REMOTE_ORIGIN, TEXT_FIELD, setNoteName } from '@ankylock/sync';
-import { CodeMirrorView, undoManagerFor, type ColorScheme } from '../src/index.js';
+import { CodeMirrorView, undoManagerFor, type ThemeId } from '../src/index.js';
 
 beforeAll(() => {
   // jsdom has no layout; CodeMirror only needs these to exist.
@@ -33,7 +33,7 @@ function mount(initial: { doc: Y.Doc; active?: boolean; readOnly?: boolean; titl
   const [doc, setDoc] = createSignal(initial.doc);
   const [active, setActive] = createSignal(initial.active ?? true);
   const [readOnly, setReadOnly] = createSignal(initial.readOnly ?? false);
-  const [scheme, setScheme] = createSignal<ColorScheme>('light');
+  const [theme, setTheme] = createSignal<ThemeId>('default-light');
   const [wrap, setWrap] = createSignal(false);
   root = document.createElement('div');
   document.body.append(root);
@@ -43,7 +43,7 @@ function mount(initial: { doc: Y.Doc; active?: boolean; readOnly?: boolean; titl
         doc={doc()}
         active={active()}
         readOnly={readOnly()}
-        colorScheme={scheme()}
+        theme={theme()}
         wordWrap={wrap()}
         onTitleChange={(t) => initial.titles?.push(t)}
       />
@@ -61,7 +61,7 @@ function mount(initial: { doc: Y.Doc; active?: boolean; readOnly?: boolean; titl
     setDoc: now<Y.Doc>(setDoc),
     setActive: now(setActive),
     setReadOnly: now(setReadOnly),
-    setScheme: now(setScheme),
+    setTheme: now(setTheme),
     setWrap: now(setWrap),
   };
 }
@@ -151,11 +151,12 @@ describe('CodeMirrorView', () => {
   });
 
   it('reconfigures the theme without remounting', () => {
-    const { setScheme } = mount({ doc: docWith('x') });
+    const { setTheme } = mount({ doc: docWith('x') });
     const before = view();
-    setScheme('dark');
+    setTheme('dracula');
     expect(view()).toBe(before);
     expect(before.dom.classList.contains('cm-editor')).toBe(true);
+    expect(getComputedStyle(before.dom).backgroundColor).toBe('rgb(40, 42, 54)');
   });
 
   it('toggles word wrap without remounting, aligning wrapped rows with the indentation', () => {
@@ -184,7 +185,7 @@ describe('CodeMirrorView', () => {
 
     root = document.createElement('div');
     document.body.append(root);
-    dispose = render(() => <CodeMirrorView doc={docWith('b')} active={true} colorScheme="light" autoFocus={true} />, root);
+    dispose = render(() => <CodeMirrorView doc={docWith('b')} active={true} theme="default-light" autoFocus={true} />, root);
     await Promise.resolve();
     expect(view().hasFocus).toBe(true);
   });

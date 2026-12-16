@@ -1,5 +1,17 @@
 export { CodeMirrorView, type CodeMirrorViewProps } from './components/CodeMirrorView.jsx';
-export { editorBasics, editorTheme, type ColorScheme } from './extensions/theme.js';
+export { editorBasics, editorTheme } from './extensions/theme.js';
+export {
+  DARK_THEMES,
+  DEFAULT_THEME,
+  EDITOR_THEMES,
+  isThemeId,
+  LIGHT_THEMES,
+  type ColorScheme,
+  type DarkThemeId,
+  type EditorThemeDefinition,
+  type LightThemeId,
+  type ThemeId,
+} from './extensions/themes.js';
 export { detectLanguage, noteLanguage } from './extensions/language.js';
 export { findLinks, isOpenableUrl, links, type LinkLabels, type LinkModifier, type LinkOptions } from './extensions/links.js';
 export { noteSearch, type SearchLabels, type SearchPhrase } from './extensions/search.js';

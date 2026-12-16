@@ -2,6 +2,7 @@ import { err, isLiveSystemView, ok, SYSTEM_UNCATEGORIZED, validateFolderMove, ty
 import type { JSX } from '@solidjs/web';
 import type { WorkspaceStore } from '../stores/workspaceStore.js';
 import { errorText } from '../i18n/index.js';
+import { dropCandidates, isFileDrag, type ImportCandidate } from '../import/importFiles.js';
 
 export type DragItem = { readonly kind: 'note'; readonly id: NoteId } | { readonly kind: 'folder'; readonly id: FolderId };
 
@@ -66,9 +67,14 @@ export interface DragDropManager {
 /**
  * Native HTML5 drag-and-drop over ids, never DOM nodes, so it works with virtualized rows
  * whose elements may unmount mid-drag. Browsers hide `dataTransfer` contents during dragover,
- * so the dragged item is also kept here for live feedback.
+ * so the dragged item is also kept here for live feedback. Files dragged in from the OS go to
+ * `onFiles` (import), never through `drop`: they can't move anything in the tree.
  */
-export function createDragDropManager(store: WorkspaceStore, onError: (message: string) => void): DragDropManager {
+export function createDragDropManager(
+  store: WorkspaceStore,
+  onError: (message: string) => void,
+  onFiles?: (candidates: readonly ImportCandidate[], target: DropTarget) => void,
+): DragDropManager {
   let current: DragItem | null = null;
 
   const folderLinks = (): Map<FolderId, FolderLink> =>
@@ -144,6 +150,12 @@ export function createDragDropManager(store: WorkspaceStore, onError: (message: 
     dropTarget(target) {
       return {
         onDragOver: (event: DragEvent) => {
+          if (!current && onFiles && isFileDrag(event.dataTransfer)) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+            return;
+          }
           if (!current || !allowed(current, target).ok) return;
           event.preventDefault();
           event.stopPropagation();
@@ -152,6 +164,10 @@ export function createDragDropManager(store: WorkspaceStore, onError: (message: 
         onDrop: (event: DragEvent) => {
           event.preventDefault();
           event.stopPropagation();
+          if (!current && onFiles && event.dataTransfer && isFileDrag(event.dataTransfer)) {
+            onFiles(dropCandidates(event.dataTransfer), target);
+            return;
+          }
           const item = current ?? decodeDragItem(event.dataTransfer?.getData(DRAG_MIME) ?? '');
           current = null;
           if (!item) return;

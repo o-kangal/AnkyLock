@@ -57,6 +57,7 @@ import {
 } from '@ankylock/sync';
 import { runExportInWorker, type ExportFile, type ExportJob } from '../export/exportNotes.js';
 import { planExport, type ExportScope } from '../export/exportPlan.js';
+import { importFiles, openWorkerReader, type ImportCandidate, type ImportReport, type OpenReader, type Placement } from '../import/importFiles.js';
 import { createWorkspaceStore, type PurgedItem, type WorkspaceStore } from '../stores/workspaceStore.js';
 import { errorText, t, tn, type MessageKey } from '../i18n/index.js';
 import { parseRelayUrl, type RelayPreference, type RelayUrlProblem } from '../preferences/devicePreferences.js';
@@ -88,6 +89,8 @@ export interface RuntimeOptions {
   readonly driveFetch?: typeof fetch;
   /** Test seam: builds an export without a Web Worker. */
   readonly runExport?: (job: ExportJob) => Promise<ExportFile>;
+  /** Test seam: reads imported files without a Web Worker. */
+  readonly openReader?: OpenReader;
   /** Test seam for the logo's random expressions; returns a number in [0, 1). */
   readonly random?: () => number;
 }
@@ -166,6 +169,14 @@ export interface Runtime {
    * the note's doc, so it is encrypted and synced with the text. Trashed notes are read-only.
    */
   renameNote(noteId: NoteId, name: string): Promise<Result<void>>;
+  /**
+   * Creates a named note holding `text` (an imported file) and files it into `placement`. The text
+   * goes in through the note's doc like typing, so it is encrypted, saved, synced and backed up
+   * the usual way.
+   */
+  importNote(name: string, text: string, placement: Placement): Promise<Result<NoteId>>;
+  /** Imports files as notes (see `importFiles`), reading them in a Web Worker. */
+  importFiles(candidates: readonly ImportCandidate[], placement: Placement): Promise<ImportReport>;
   /** Saves pending edits of every open note, e.g. before reloading into a new app version. */
   flush(): Promise<void>;
   /** True for a scratchpad whose text is empty and was never edited this session (SPEC §3 CLOSE_TAB). */
@@ -831,6 +842,33 @@ export function createRuntime(options: RuntimeOptions): Runtime {
       } catch (error) {
         return err('ERR_STORAGE', error instanceof Error ? error.message : String(error));
       }
+    },
+
+    async importNote(name, text, placement) {
+      const workspace = openStore();
+      const created = await workspace.createNote();
+      if (!created.ok) return created;
+      const noteId = created.value;
+      try {
+        const doc = await this.openDoc(noteId);
+        doc.transact(() => {
+          doc.getText(TEXT_FIELD).insert(0, text);
+          setNoteName(doc, name);
+        });
+        const moved = await workspace.moveNote(noteId, placement.folderId, placement.categoryId);
+        // Saved when its doc closes; the caller opens a tab for the note it shows.
+        await closeDoc(noteId);
+        return moved.ok ? ok(noteId) : moved;
+      } catch (error) {
+        return err('ERR_STORAGE', error instanceof Error ? error.message : String(error));
+      }
+    },
+
+    importFiles(candidates, placement) {
+      return importFiles(candidates, placement, {
+        openReader: options.openReader ?? openWorkerReader,
+        importNote: (name, text, into) => this.importNote(name, text, into),
+      });
     },
 
     syncStatus,

@@ -2,6 +2,17 @@
 
 All notable changes to AnkyLock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). A release's notes on GitHub are its section here; a version is released once its heading carries a date instead of `Unreleased`.
 
+## [0.2.7] - 2026-12-16
+
+### Added
+
+- Text files can be imported as notes: drop them on the window, on a folder or a category in the sidebar, or on the editor, or choose them with "Import files…" in the vault menu and the folder and category menus. Each UTF-8 text file of up to 10 MB becomes a note named after the file, encrypted, saved and synced like any other; the folder it goes into opens in the sidebar. Binary files, larger files and folders are skipped, with the reason shown.
+- Color themes for the editor and the app. Under "Color themes…" in the vault menu, pick a light theme (Default, GitHub Light, Solarized Light, Catppuccin Latte) and a dark theme (Default, GitHub Dark, Solarized Dark, Catppuccin Mocha, Dracula, One Dark, Nord); the System, Light and Dark mode chooses which one shows. App text stays readable (WCAG AA contrast) in every theme.
+
+### Security
+
+- The desktop window can no longer be sent away from the app: a file dropped where nothing takes it used to open in the window in place of the app.
+
 ## [0.2.6] - 2026-12-16
 
 ### Changed
