@@ -1,4 +1,5 @@
-import { createEffect, createSignal, Match, on, onCleanup, onMount, Switch, untrack, type Accessor, type JSX } from 'solid-js';
+import { createEffect, createSignal, Match, onCleanup, onSettled, Switch, untrack, type Accessor } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { AboutInfo } from '../about/about.js';
 import type { Platform } from '../keyboard/shortcuts.js';
 import { createNarrowScreen, ScreenContext } from '../layout/screen.js';
@@ -27,7 +28,7 @@ export function AnkyLockApp(props: {
   /** Overrides the stored theme preference (tests). */
   readonly theme?: ThemePreference;
 }): JSX.Element {
-  onMount(() => void props.runtime.init());
+  onSettled(() => void props.runtime.init());
   // Before any editor exists, so notes open with their font already loaded.
   loadAppFonts();
   // Test overrides are fixed for the app's lifetime.
@@ -35,28 +36,32 @@ export function AnkyLockApp(props: {
   const theme = untrack(() => props.theme) ?? createThemePreference();
   const saveFile = untrack(() => props.saveFile) ?? downloadFile;
   // The whole document follows, including the desktop title bar outside this tree.
-  createEffect(() => applyColorScheme(theme.scheme()));
+  createEffect(theme.scheme, (scheme) => applyColorScheme(scheme));
   // Screen readers, hyphenation and spell checking follow the UI language.
-  createEffect(() => document.documentElement.setAttribute('lang', locale() === 'tr' ? 'tr' : 'en'));
+  createEffect(locale, (current) => document.documentElement.setAttribute('lang', current === 'tr' ? 'tr' : 'en'));
   // An unlock plays on the vault picker's logo before the workspace replaces it. Locking shows
   // the picker right away; its logo then plays the lock.
   const reducedMotion = createReducedMotion();
   const [screen, setScreen] = createSignal(untrack(() => props.runtime.status()));
   let opening: ReturnType<typeof setTimeout> | undefined;
   createEffect(
-    on(() => props.runtime.status(), (status) => {
+    () => props.runtime.status(),
+    (status) => {
       clearTimeout(opening);
-      const fromPicker = screen() === 'locked' || screen() === 'uninitialized';
-      if (status === 'unlocked' && fromPicker && !reducedMotion()) opening = setTimeout(() => setScreen(status), LOGO_TRANSITION_MS);
+      // Only a status change starts or skips the transition: the screen and motion setting are
+      // read as they are at that moment.
+      const shown = untrack(screen);
+      const fromPicker = shown === 'locked' || shown === 'uninitialized';
+      if (status === 'unlocked' && fromPicker && !untrack(reducedMotion)) opening = setTimeout(() => setScreen(status), LOGO_TRANSITION_MS);
       else setScreen(status);
-    }),
+    },
   );
   onCleanup(() => clearTimeout(opening));
 
   return (
-    <ThemeContext.Provider value={theme}>
-      <SaveFileContext.Provider value={saveFile}>
-        <ScreenContext.Provider value={narrow}>
+    <ThemeContext value={theme}>
+      <SaveFileContext value={saveFile}>
+        <ScreenContext value={narrow}>
           <Switch>
             <Match when={screen() === 'loading'}>
               <div style={{ display: 'grid', 'place-items': 'center', height: '100%', font: tokens.font }}>{t('common.loading')}</div>
@@ -73,8 +78,8 @@ export function AnkyLockApp(props: {
               <UnlockScreen runtime={props.runtime} />
             </Match>
           </Switch>
-        </ScreenContext.Provider>
-      </SaveFileContext.Provider>
-    </ThemeContext.Provider>
+        </ScreenContext>
+      </SaveFileContext>
+    </ThemeContext>
   );
 }

@@ -1,4 +1,4 @@
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseAppVersion } from '../buildInfo.js';
 import { aboutLinks, checkServiceWorkerUpdate, failedCheck, type AboutInfo, type UpdatableRegistration, type UpdateCheck } from '../src/about/about.js';

@@ -1,5 +1,5 @@
-import { createRoot } from 'solid-js';
-import { render } from 'solid-js/web';
+import { createRoot, flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   applyColorScheme,
@@ -25,6 +25,8 @@ class FakeQuery {
   flip(dark: boolean): void {
     this.matches = dark;
     for (const listener of this.listeners) listener({ matches: dark } as MediaQueryListEvent);
+    // A browser event is its own task: Solid's writes apply before anything reads them.
+    flush();
   }
   asList = (): MediaQueryList => this as unknown as MediaQueryList;
 }
@@ -46,12 +48,14 @@ describe('theme preference', () => {
     const storage = new MemoryStorage();
     const os = new FakeQuery(false);
     preference(storage, os).choose('dark');
+    flush();
     expect(storage.items.get('ankylock.theme')).toBe('dark');
     const reopened = preference(storage, os);
     expect(reopened.choice()).toBe('dark');
     expect(reopened.scheme()).toBe('dark');
     os.flip(true);
     reopened.choose('light');
+    flush();
     expect(reopened.scheme()).toBe('light');
     expect(initialColorScheme(storage, os.asList())).toBe('light');
   });
@@ -61,6 +65,7 @@ describe('theme preference', () => {
     const seen = [theme.choice()];
     for (let i = 0; i < 3; i++) {
       theme.cycle();
+      flush();
       seen.push(theme.choice());
     }
     expect(seen).toEqual(['system', 'light', 'dark', 'system']);
@@ -73,6 +78,7 @@ describe('theme preference', () => {
     const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
     const theme = createRoot(() => createThemePreference(broken, new FakeQuery(false).asList()));
     theme.choose('dark');
+    flush();
     expect(theme.scheme()).toBe('dark');
     expect(initialColorScheme(broken, null)).toBe('light');
   });

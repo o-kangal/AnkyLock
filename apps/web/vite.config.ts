@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import { build, defaultClientConditions, defineConfig, loadEnv, type Plugin } from 'vite';
 import { parseAppVersion } from './buildInfo.js';
 import { cloudflareHeaders, contentSecurityPolicy } from './headers.js';

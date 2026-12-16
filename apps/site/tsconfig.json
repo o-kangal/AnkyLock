@@ -4,7 +4,7 @@
     "types": ["node"],
     // The color test imports the app's palette, whose imports reach Solid components.
     "jsx": "preserve",
-    "jsxImportSource": "solid-js"
+    "jsxImportSource": "@solidjs/web"
   },
   "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]
 }

@@ -1,5 +1,5 @@
 import { err, isLiveSystemView, ok, SYSTEM_UNCATEGORIZED, validateFolderMove, type CategoryId, type FolderId, type FolderLink, type NoteId, type Result } from '@ankylock/core';
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { WorkspaceStore } from '../stores/workspaceStore.js';
 import { errorText } from '../i18n/index.js';
 
@@ -129,7 +129,7 @@ export function createDragDropManager(store: WorkspaceStore, onError: (message: 
 
     dragSource(item) {
       return {
-        draggable: true,
+        draggable: 'true',
         onDragStart: (event: DragEvent) => {
           current = item();
           event.dataTransfer?.setData(DRAG_MIME, encodeDragItem(current));

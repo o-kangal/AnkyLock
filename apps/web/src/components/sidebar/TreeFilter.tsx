@@ -1,4 +1,5 @@
-import { onMount, type JSX } from 'solid-js';
+import { onSettled } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { TOUCH_TARGET_PX, touchSized, useNarrowScreen } from '../../layout/screen.js';
 import { t } from '../../i18n/index.js';
 import { fieldStyle, tokens } from './styles.js';
@@ -45,7 +46,7 @@ export interface TreeFilterProps {
 export function TreeFilter(props: TreeFilterProps): JSX.Element {
   const narrow = useNarrowScreen();
   let input!: HTMLInputElement;
-  onMount(() => input.focus());
+  onSettled(() => input.focus());
 
   return (
     <div style={{ display: 'flex', 'align-items': 'center', gap: '4px', padding: '2px 8px 4px' }}>

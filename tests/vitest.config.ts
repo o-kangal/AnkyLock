@@ -1,4 +1,4 @@
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vitest/config';
 
 // End-to-end runs of the real runtime (store, storage, crypto, sync) on two simulated devices.

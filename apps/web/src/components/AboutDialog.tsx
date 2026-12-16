@@ -1,11 +1,12 @@
-import { createSignal, For, Match, Show, Switch, untrack, type JSX } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { createSignal, For, Match, Show, Switch, untrack } from 'solid-js';
+import { type JSX, Portal } from '@solidjs/web';
 import { aboutLinks, downloadPage, failedCheck, type AboutInfo, type UpdateCheck } from '../about/about.js';
 import { locale, t, type MessageKey } from '../i18n/index.js';
 import { TOUCH_TARGET_PX, useNarrowScreen } from '../layout/screen.js';
 import { nextLogoFace, type LogoFace } from '../runtime/logoFace.js';
 import { AnkyLogo } from './AnkyLogo.jsx';
 import { buttonStyle, tokens } from './sidebar/styles.js';
+import { ariaBool } from './aria.js';
 
 const PACKAGE_LABELS = { deb: 'about.installDeb', rpm: 'about.installRpm' } as const satisfies Record<string, MessageKey>;
 
@@ -158,7 +159,7 @@ export function AboutDialog(props: {
                         <button
                           type="button"
                           disabled={check().kind === 'checking'}
-                          aria-busy={check().kind === 'checking'}
+                          aria-busy={ariaBool(check().kind === 'checking')}
                           style={button()}
                           onClick={() => void runCheck(checkForUpdates())}
                         >

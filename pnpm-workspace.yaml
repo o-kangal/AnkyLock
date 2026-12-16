@@ -2,3 +2,28 @@ packages:
   - "apps/*"
   - "packages/*"
   - "tests"
+
+# pnpm 11+ reads settings only from here, not from package.json or .npmrc.
+
+# New releases wait pnpm's default of one day before they resolve. Dependabot waits a week
+# (.github/dependabot.yml); a week here would also reject the younger transitive packages its
+# pull requests bring in, and pnpm checks the whole lockfile against it on every install.
+
+# Security pins for transitive dependencies (see the GHSA in each commit that added one).
+overrides:
+  "miniflare>undici": "7.30.5"
+  "miniflare>ws": "8.23.1"
+  "minimatch": "11.0.10"
+  "semver@6": "6.3.2"
+
+# Packages with install scripts; none of them needs one to work here, so none runs.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# What dependencies may do beyond installing; agent skills bundled in packages stay out.
+permissions:
+  "@solidjs/web":
+    skills: false
+  solid-js:
+    skills: false

@@ -1,4 +1,5 @@
-import { createSignal, For, Show, type JSX } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { isLiveSystemView, ok, type CategoryId, type FolderId, type NoteId, type Result } from '@ankylock/core';
 import { canDrop, type DragItem, type DropTarget } from '../../dnd/dragDropManager.js';
 import type { ExportScope } from '../../export/exportPlan.js';

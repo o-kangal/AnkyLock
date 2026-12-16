@@ -1,5 +1,5 @@
 import { EditorView } from '@codemirror/view';
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ok, type EpochMs, type FolderId, type NoteId } from '@ankylock/core';
 import { CryptoError, createKeySealer, type WorkerSealer } from '@ankylock/crypto';

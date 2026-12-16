@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
+import { createSignal, flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnkyLockApp } from '../src/components/AnkyLockApp.jsx';
 import { AnkyLogo, LOGO_TRANSITION_MS } from '../src/components/AnkyLogo.jsx';
@@ -106,6 +106,7 @@ describe('AnkyLogo', () => {
     expect(shackle(svg).style.transition).toContain('transform 0.5s');
 
     setFace({ unlocked: true, locked: 'arch', unlockedFace: 'star' });
+    flush();
     expect(svg.getAttribute('data-logo-face')).toBe('star');
     expect(shackle(svg).style.transform).toBe('translateY(-18px) rotate(15deg)');
   });

@@ -1,4 +1,5 @@
-import { createSignal, For, onCleanup, onMount, type Accessor, type JSX } from 'solid-js';
+import { createSignal, For, onCleanup, onSettled, type Accessor } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { FACE_ORIGIN, FACE_TRANSITIONS, LOCKED_FACES, LOGO, UNLOCKED_FACES, type LogoNode, type Motion, type Paint, type Shape } from '../logo/artwork.js';
 import type { LogoFace } from '../runtime/logoFace.js';
 import { tokens } from './sidebar/styles.js';
@@ -71,7 +72,7 @@ export function AnkyLogo(props: AnkyLogoProps): JSX.Element {
   };
   // A newly inserted element has no earlier style to transition from (WebKit skips it), so a
   // mounting logo plays its keyframes explicitly.
-  onMount(() => {
+  onSettled(() => {
     if (!props.animateIn || reducedMotion()) return;
     const to = props.face.unlocked;
     for (const { el, frame, timing } of parts) {

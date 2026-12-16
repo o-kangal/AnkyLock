@@ -1,6 +1,6 @@
 import { EditorView } from '@codemirror/view';
-import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
+import { createSignal, flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { TRASHED_READ_ONLY_MESSAGE } from '@ankylock/core';
@@ -50,7 +50,20 @@ function mount(initial: { doc: Y.Doc; active?: boolean; readOnly?: boolean; titl
     ),
     root,
   );
-  return { setDoc, setActive, setReadOnly, setScheme, setWrap };
+  // Solid 2 applies writes at the next microtask; the tests check the DOM right after each one.
+  const now =
+    <T,>(set: (value: T) => unknown) =>
+    (value: T): void => {
+      set(value);
+      flush();
+    };
+  return {
+    setDoc: now<Y.Doc>(setDoc),
+    setActive: now(setActive),
+    setReadOnly: now(setReadOnly),
+    setScheme: now(setScheme),
+    setWrap: now(setWrap),
+  };
 }
 
 const editors = (): NodeListOf<Element> => root.querySelectorAll('.cm-editor');

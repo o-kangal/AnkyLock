@@ -1,4 +1,4 @@
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { App } from './App.jsx';
 import { applyColorScheme, initialColorScheme } from '@ankylock/web/workspace';
 import { drawsWindowCorners, TRANSPARENT_WINDOW_ATTRIBUTE } from './windowFrame.js';

@@ -1,7 +1,8 @@
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { openSearchPanel } from '@codemirror/search';
-import { createEffect, on, onCleanup, Show, untrack, type JSX } from 'solid-js';
+import { createEffect, Show, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type * as Y from 'yjs';
 import { TRASHED_READ_ONLY_MESSAGE } from '@ankylock/core';
 import { editorBasics, editorTheme, type ColorScheme } from '../extensions/theme.js';
@@ -70,39 +71,75 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
   const wrap = new Compartment();
   const find = new Compartment();
 
-  createEffect(() => {
-    if (!props.active) return;
-    const doc = props.doc;
-    const view = untrack(
-      () =>
-        new EditorView({
-          parent: host,
-          state: EditorState.create({
-            doc: noteText(doc).toString(),
-            extensions: [
-              editorBasics,
-              theme.of(editorTheme(props.colorScheme, props.fontSize)),
-              readOnly.of(readOnlyExtension(props.readOnly ?? false)),
-              wrap.of(wordWrap(props.wordWrap ?? false)),
-              find.of(noteSearch(props.searchLabels)),
-              yjsBinding(doc),
-              noteLanguage(doc),
-              titleListener(doc, (title) => props.onTitleChange?.(title)),
-              props.links ? links(props.links) : [],
-            ],
-          }),
-        }),
-    );
-    onCleanup(() => view.destroy());
-    // Deferred so the view is attached and laid out before it takes focus.
-    if (untrack(() => props.autoFocus)) queueMicrotask(() => view.focus());
+  /** The mounted view; null while the tab is in the background. */
+  let view: EditorView | null = null;
 
-    createEffect(() => view.dispatch({ effects: theme.reconfigure(editorTheme(props.colorScheme, props.fontSize)) }));
-    createEffect(() => view.dispatch({ effects: readOnly.reconfigure(readOnlyExtension(props.readOnly ?? false)) }));
-    createEffect(() => view.dispatch({ effects: wrap.reconfigure(wordWrap(props.wordWrap ?? false)) }));
-    createEffect(() => view.dispatch({ effects: find.reconfigure(noteSearch(props.searchLabels)) }));
-    createEffect(on(() => props.searchRequests, () => openSearchPanel(view), { defer: true }));
-  });
+  // A new view for each doc while the tab is active. Only `active` and `doc` remount it;
+  // the effects below reconfigure it in place.
+  createEffect(
+    () => (props.active ? props.doc : null),
+    (doc) => {
+      if (!doc) return;
+      // The settings below only seed the new view; the effects after this one keep it current.
+      const mounted = untrack(
+        () =>
+          new EditorView({
+            parent: host,
+            state: EditorState.create({
+              doc: noteText(doc).toString(),
+              extensions: [
+                editorBasics,
+                theme.of(editorTheme(props.colorScheme, props.fontSize)),
+                readOnly.of(readOnlyExtension(props.readOnly ?? false)),
+                wrap.of(wordWrap(props.wordWrap ?? false)),
+                find.of(noteSearch(props.searchLabels)),
+                yjsBinding(doc),
+                noteLanguage(doc),
+                // Reconfiguring rebuilds the plugin, which reports the title again from inside an effect.
+                titleListener(doc, (title) => untrack(() => props.onTitleChange?.(title))),
+                props.links ? links(props.links) : [],
+              ],
+            }),
+          }),
+      );
+      view = mounted;
+      // Deferred so the view is attached and laid out before it takes focus.
+      if (untrack(() => props.autoFocus)) queueMicrotask(() => mounted.focus());
+      return () => {
+        mounted.destroy();
+        if (view === mounted) view = null;
+      };
+    },
+  );
+
+  // A new view starts with the current settings, so these only follow later changes.
+  createEffect(
+    () => editorTheme(props.colorScheme, props.fontSize),
+    (extension) => view?.dispatch({ effects: theme.reconfigure(extension) }),
+    { defer: true },
+  );
+  createEffect(
+    () => readOnlyExtension(props.readOnly ?? false),
+    (extension) => view?.dispatch({ effects: readOnly.reconfigure(extension) }),
+    { defer: true },
+  );
+  createEffect(
+    () => wordWrap(props.wordWrap ?? false),
+    (extension) => view?.dispatch({ effects: wrap.reconfigure(extension) }),
+    { defer: true },
+  );
+  createEffect(
+    () => noteSearch(props.searchLabels),
+    (extension) => view?.dispatch({ effects: find.reconfigure(extension) }),
+    { defer: true },
+  );
+  createEffect(
+    () => props.searchRequests,
+    () => {
+      if (view) openSearchPanel(view);
+    },
+    { defer: true },
+  );
 
   return (
     <div style={containerStyle}>

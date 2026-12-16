@@ -1,4 +1,5 @@
-import { createSignal, Match, Show, splitProps, Switch, type JSX, For } from 'solid-js';
+import { createSignal, omit, Match, Show, Switch, For } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { BackupStatus } from '@ankylock/sync';
 import type { Runtime } from '../runtime/createRuntime.js';
 import { formatTime, t, type MessageKey } from '../i18n/index.js';
@@ -7,6 +8,7 @@ import type { ThemePreference } from '../theme/colorScheme.js';
 import { Popover, type PopoverPosition } from './Popover.jsx';
 import { VaultSettings, type VaultSettingsView } from './VaultSettings.jsx';
 import { buttonStyle, createHover, tokens } from './sidebar/styles.js';
+import { ariaBool } from './aria.js';
 
 function backupLabel(backup: BackupStatus, compact: boolean): string | null {
   switch (backup.kind) {
@@ -62,14 +64,14 @@ type BarButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 /** A drawn status bar button (12l), with a hover background; touch never hovers. */
 function BarButton(props: BarButtonProps): JSX.Element {
-  const [own, rest] = splitProps(props, ['compact', 'danger', 'pressed', 'style', 'children']);
+  const rest = omit(props, 'compact', 'danger', 'pressed', 'style', 'children');
   const [hovered, hover] = createHover();
   return (
     <button
       type="button"
       {...hover}
       {...rest}
-      aria-pressed={own.pressed}
+      aria-pressed={props.pressed === undefined ? undefined : ariaBool(props.pressed)}
       style={{
         ...buttonStyle,
         display: 'inline-flex',
@@ -78,24 +80,24 @@ function BarButton(props: BarButtonProps): JSX.Element {
         gap: '5px',
         'flex-shrink': '0',
         'box-sizing': 'border-box',
-        height: own.compact ? '40px' : `${BUTTON_HEIGHT_PX}px`,
-        'min-width': own.compact ? '40px' : '0',
+        height: props.compact ? '40px' : `${BUTTON_HEIGHT_PX}px`,
+        'min-width': props.compact ? '40px' : '0',
         padding: '0 10px',
         font: tokens.font,
         'font-size': '12px',
         'white-space': 'nowrap',
-        color: own.danger ? tokens.danger : tokens.text,
-        'border-color': own.pressed ? tokens.accent : tokens.fieldBorder,
-        background: own.pressed
+        color: props.danger ? tokens.danger : tokens.text,
+        'border-color': props.pressed ? tokens.accent : tokens.fieldBorder,
+        background: props.pressed
           ? tokens.activeBackground
           : hovered() && !rest.disabled
             ? tokens.buttonHoverBackground
             : tokens.buttonBackground,
         cursor: rest.disabled ? 'default' : 'pointer',
-        ...(typeof own.style === 'object' ? own.style : {}),
+        ...(typeof props.style === 'object' ? props.style : {}),
       }}
     >
-      {own.children}
+      {props.children}
     </button>
   );
 }
@@ -356,7 +358,7 @@ export function SyncStatusBar(props: {
           <BarButton
             compact={props.compact}
             aria-label={t('sync.syncNow')}
-            aria-busy={syncing()}
+            aria-busy={ariaBool(syncing())}
             disabled={syncing()}
             title={t('sync.syncNowTitle')}
             style={{ padding: '0 7px' }}

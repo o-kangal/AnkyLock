@@ -1,4 +1,5 @@
-import { createEffect, createSignal, For, Match, on, onMount, Show, Switch, type JSX } from 'solid-js';
+import { createEffect, createSignal, For, Match, onSettled, Show, Switch } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { VaultId } from '@ankylock/core';
 import type { VaultEntry } from '@ankylock/storage';
 import type { RemoteVault } from '@ankylock/sync';
@@ -60,7 +61,7 @@ export function UnlockScreen(props: { readonly runtime: Runtime }): JSX.Element 
     firstField?.focus();
     firstField?.select();
   };
-  onMount(() => queueMicrotask(focusFirst));
+  onSettled(() => queueMicrotask(focusFirst));
 
   const narrow = useNarrowScreen();
   const fieldStyle = (): JSX.CSSProperties => touchSized({ ...drawnField, ...baseFieldStyle }, narrow());
@@ -123,18 +124,16 @@ export function UnlockScreen(props: { readonly runtime: Runtime }): JSX.Element 
 
   // Switching modes starts from a clean form.
   createEffect(
-    on(
-      mode,
-      (current) => {
-        setPassphrase('');
-        setConfirmation('');
-        setTyped('');
-        setError(null);
-        if (current === 'remote') void loadRemote();
-        queueMicrotask(focusFirst);
-      },
-      { defer: true },
-    ),
+    mode,
+    (current) => {
+      setPassphrase('');
+      setConfirmation('');
+      setTyped('');
+      setError(null);
+      if (current === 'remote') void loadRemote();
+      queueMicrotask(focusFirst);
+    },
+    { defer: true },
   );
 
   const validateNew = (): string | null => {
@@ -281,7 +280,7 @@ export function UnlockScreen(props: { readonly runtime: Runtime }): JSX.Element 
               ref={(el) => (firstField = el)}
               aria-label={t('vault.name')}
               placeholder={t('unlock.vaultNamePlaceholder')}
-              maxLength={MAX_VAULT_NAME_LENGTH}
+              maxlength={MAX_VAULT_NAME_LENGTH}
               value={name()}
               onInput={(e) => setName(e.currentTarget.value)}
               style={fieldStyle()}

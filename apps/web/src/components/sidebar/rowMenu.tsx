@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { t } from '../../i18n/index.js';
 import { tokens } from './styles.js';
 

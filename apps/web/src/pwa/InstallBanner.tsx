@@ -1,4 +1,5 @@
-import { Show, type JSX } from 'solid-js';
+import { Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { buttonStyle, tokens } from '../components/sidebar/styles.js';
 import { TOUCH_TARGET_PX } from '../layout/screen.js';
 import { t } from '../i18n/index.js';

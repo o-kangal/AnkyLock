@@ -1,4 +1,4 @@
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { NoteId } from '@ankylock/core';
 import { AnkyLockApp, createRuntime, type Runtime } from '../src/index.js';

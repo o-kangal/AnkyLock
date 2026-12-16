@@ -1,4 +1,5 @@
-import { createSignal, Match, Show, Switch, untrack, type JSX } from 'solid-js';
+import { createSignal, Match, Show, Switch, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { MAX_RETENTION_DAYS } from '@ankylock/core';
 import type { WorkspaceStore } from '../../stores/workspaceStore.js';
 import { Popover } from '../Popover.jsx';

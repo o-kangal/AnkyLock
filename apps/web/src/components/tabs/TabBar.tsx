@@ -1,8 +1,10 @@
-import { createSignal, For, Show, type JSX } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { NoteId } from '@ankylock/core';
 import { tabLabel, type WorkspaceStore } from '../../stores/workspaceStore.js';
 import { tokens } from '../sidebar/styles.js';
 import { t } from '../../i18n/index.js';
+import { ariaBool } from '../aria.js';
 
 export interface TabBarProps {
   readonly store: WorkspaceStore;
@@ -81,8 +83,8 @@ export function TabBar(props: TabBarProps): JSX.Element {
         {(tab, index) => (
           <div
             role="tab"
-            draggable={true}
-            aria-selected={index() === props.store.state.activeTabIndex}
+            draggable="true"
+            aria-selected={ariaBool(index() === props.store.state.activeTabIndex)}
             style={tabStyle(index() === props.store.state.activeTabIndex, props.compact ?? false)}
             onClick={() => props.store.activateTab(index())}
             onAuxClick={(e) => e.button === 1 && close(index(), tab.noteId)}

@@ -1,4 +1,4 @@
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import { defaultClientConditions, defineConfig } from 'vite';
 
 // Workspace packages are consumed from their TypeScript sources via the @ankylock/source condition.

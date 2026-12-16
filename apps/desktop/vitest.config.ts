@@ -1,4 +1,4 @@
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -10,4 +10,6 @@ export default defineConfig({
   plugins: [solid()],
   resolve: { conditions },
   ssr: { resolve: { conditions } },
+  // The Solid plugin no longer picks the test environment; the tests read browser globals.
+  test: { environment: 'jsdom' },
 });

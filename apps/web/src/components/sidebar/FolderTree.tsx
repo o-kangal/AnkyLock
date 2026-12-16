@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, Match, on, Show, Switch, type Accessor, type JSX } from 'solid-js';
+import { createEffect, createMemo, createSignal, Match, Show, Switch, type Accessor } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { isLiveSystemView, type FolderId } from '@ankylock/core';
 import type { DragDropManager } from '../../dnd/dragDropManager.js';
 import { createSortPreference } from '../../preferences/devicePreferences.js';
@@ -14,6 +15,7 @@ import { longPress, RowMenuButton } from './rowMenu.jsx';
 import { createHover, itemRowHeight, itemStyle, rowStyle, tokens } from './styles.js';
 import { buildTreeRows, type TreeRow } from './treeRows.js';
 import { t } from '../../i18n/index.js';
+import { ariaBool } from '../aria.js';
 
 export interface FolderTreeProps {
   readonly store: WorkspaceStore;
@@ -46,15 +48,18 @@ export function FolderTree(props: FolderTreeProps): JSX.Element {
     setFiltering(false);
     filterInput = undefined;
   };
-  createEffect(on(() => props.filterRequests?.(), openFilter, { defer: true }));
+  createEffect(() => props.filterRequests?.(), openFilter, { defer: true });
 
   // Rows decrypt their titles when they first render; sorting or filtering by name needs every title first.
-  createEffect(() => {
-    if (sort.order().key !== 'name' && filter() === '') return;
-    for (const note of Object.values(props.store.state.notes)) {
-      if (note.title === undefined) void props.store.loadTitle(note.id);
-    }
-  });
+  createEffect(
+    () =>
+      sort.order().key === 'name' || filter() !== ''
+        ? Object.values(props.store.state.notes).filter((note) => note.title === undefined).map((note) => note.id)
+        : [],
+    (untitled) => {
+      for (const id of untitled) void props.store.loadTitle(id);
+    },
+  );
   const narrow = useNarrowScreen();
   const headerHeight = (): number => (narrow() ? TOUCH_TARGET_PX : tokens.rowHeight);
   const rowHeight = (): number => itemRowHeight(narrow());
@@ -138,7 +143,7 @@ export function FolderTree(props: FolderTreeProps): JSX.Element {
                     {...hover}
                     data-folder-id={folderRow().folder.id}
                     role="treeitem"
-                    aria-expanded={folderRow().expanded}
+                    aria-expanded={ariaBool(folderRow().expanded)}
                     style={itemStyle(folderRow().depth, { hovered: hovered() }, rowHeight())}
                     onClick={() => toggle(folderRow().folder.id)}
                     onContextMenu={(event) => {

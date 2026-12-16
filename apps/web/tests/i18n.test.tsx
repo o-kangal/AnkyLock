@@ -1,4 +1,5 @@
-import { render } from 'solid-js/web';
+import { flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it } from 'vitest';
 import { VaultSettings } from '../src/components/VaultSettings.jsx';
 import { createRuntime } from '../src/index.js';
@@ -27,6 +28,7 @@ const disposers: (() => void)[] = [];
 afterEach(() => {
   while (disposers.length) disposers.pop()?.();
   resetLocaleForTests(new MemoryStorage());
+  flush();
 });
 
 const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? '').sort();
@@ -58,16 +60,20 @@ describe('language choice', () => {
 
     const storage = new MemoryStorage();
     resetLocaleForTests(storage);
+    flush();
     expect(locale()).toBe('en');
     expect(t('sync.lock')).toBe('Lock');
     chooseLocale('tr');
+    flush();
     expect(t('sync.lock')).toBe('Kilitle');
     expect(storage.items.get('ankylock.locale')).toBe('tr');
 
     // A reload reads the saved choice.
     resetLocaleForTests(storage);
+    flush();
     expect(locale()).toBe('tr');
     chooseLocale('system');
+    flush();
     expect(locale()).toBe('en');
   });
 
@@ -89,11 +95,13 @@ describe('locale formats', () => {
     const evening = new Date(2026, 9, 23, 18, 5).getTime();
     expect(formatTime(evening)).toBe('06:05 PM');
     chooseLocale('tr');
+    flush();
     expect(formatTime(evening)).toBe('18:05');
   });
 
   it('sorts names in Turkish alphabetical order', () => {
     chooseLocale('tr');
+    flush();
     const names = ['şemsiye', 'sabun', 'çay', 'cam', 'izmir', 'ılık', 'Ödev', 'ocak', 'Ünite', 'uzun', 'Not 10', 'Not 2'];
     expect([...names].sort(compareNames)).toEqual([
       'cam',
@@ -115,6 +123,7 @@ describe('locale formats', () => {
     expect(tn('trash.retentionConfirm', 1)).toBe('1 item in Trash will be deleted permanently now. Continue?');
     expect(tn('trash.retentionConfirm', 3)).toBe('3 items in Trash will be deleted permanently now. Continue?');
     chooseLocale('tr');
+    flush();
     expect(tn('trash.retentionConfirm', 3)).toBe('Çöp Kutusundaki 3 öğe şimdi kalıcı olarak silinecek. Devam edilsin mi?');
   });
 
@@ -122,6 +131,7 @@ describe('locale formats', () => {
     const error = { code: 'ERR_MAX_DEPTH_EXCEEDED', message: 'Folders can nest at most 3 levels deep.' };
     expect(errorText(error)).toBe('Folders can nest at most 3 levels deep.');
     chooseLocale('tr');
+    flush();
     expect(errorText(error)).toBe('Klasörler en fazla 3 seviye iç içe olabilir.');
     expect(errorText({ code: 'ERR_STORAGE', message: 'Transaction aborted.' })).toBe('Bu cihaza kaydetme başarısız oldu: Transaction aborted.');
     expect(errorText({ code: 'ERR_SOMETHING_NEW', message: 'Something new.' })).toBe('Something new.');

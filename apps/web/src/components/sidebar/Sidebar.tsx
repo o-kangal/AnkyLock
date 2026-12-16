@@ -1,4 +1,5 @@
-import { createSignal, Show, untrack, type Accessor, type JSX } from 'solid-js';
+import { createSignal, Show, untrack, type Accessor } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { LogoFace } from '../../runtime/logoFace.js';
 import { AnkyLogo } from '../AnkyLogo.jsx';
 import { createDragDropManager } from '../../dnd/dragDropManager.js';

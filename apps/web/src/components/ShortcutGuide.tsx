@@ -1,5 +1,5 @@
-import { For, Show, type JSX } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { For, Show } from 'solid-js';
+import { type JSX, Portal } from '@solidjs/web';
 import { shortcutGuide } from '../keyboard/shortcutGuide.js';
 import { formatKeys, isApplePlatform, type Platform } from '../keyboard/shortcuts.js';
 import { t } from '../i18n/index.js';

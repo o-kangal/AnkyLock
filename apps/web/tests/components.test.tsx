@@ -1,6 +1,6 @@
 import { buttonStyle, fieldStyle, itemStyle, tokens } from '../src/components/sidebar/styles.js';
-import { createSignal } from 'solid-js';
-import { render } from 'solid-js/web';
+import { createSignal, flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FolderId, NoteId } from '@ankylock/core';
 import { Sidebar, TabBar, VirtualList } from '../src/index.js';
@@ -153,6 +153,7 @@ describe('Sidebar', () => {
     mount(() => <Sidebar store={store} filterRequests={requests} />);
     expect(root.querySelector('input[role="searchbox"]')).toBeNull();
     setRequests(1);
+    flush();
     expect(document.activeElement).toBe(root.querySelector('input[role="searchbox"]'));
   });
 });

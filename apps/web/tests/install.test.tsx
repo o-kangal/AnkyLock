@@ -1,4 +1,5 @@
-import { render } from 'solid-js/web';
+import { flush } from 'solid-js';
+import { render } from '@solidjs/web';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MS_PER_DAY, type EpochMs } from '@ankylock/core';
 import { InstallBanner } from '../src/pwa/InstallBanner.jsx';
@@ -75,6 +76,7 @@ describe('install suggestion', () => {
     const storage = memoryStorage();
     const first = suggestionFor(IPHONE, storage, 1_000);
     first.state.later();
+    flush();
     expect(first.state.suggestion()).toBeNull();
 
     expect(suggestionFor(IPHONE, storage, 1_000 + 29 * MS_PER_DAY).state.suggestion()).toBeNull();
@@ -84,6 +86,7 @@ describe('install suggestion', () => {
   it('"Don\'t show again" hides it on this device for good', () => {
     const storage = memoryStorage();
     suggestionFor(IPHONE, storage).state.never();
+    flush();
     expect(storage.items.get('ankylock.installSuggestion')).toBe('never');
     expect(suggestionFor(IPHONE, storage, 400 * MS_PER_DAY).state.suggestion()).toBeNull();
   });

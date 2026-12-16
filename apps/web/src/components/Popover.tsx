@@ -1,5 +1,5 @@
-import { createSignal, onCleanup, onMount, type JSX } from 'solid-js';
-import { Portal } from 'solid-js/web';
+import { createSignal, onSettled } from 'solid-js';
+import { type JSX, Portal } from '@solidjs/web';
 import { tokens } from './sidebar/styles.js';
 
 /** Viewport position; the panel is clamped so it never leaves the window. */
@@ -42,13 +42,10 @@ export function Popover(props: PopoverProps): JSX.Element {
   // Measured, because the content can grow while open ("Move to…" lists its destinations).
   const [height, setHeight] = createSignal(0);
 
-  onMount(() => {
+  onSettled(() => {
     setHeight(panel.offsetHeight);
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(() => setHeight(panel.offsetHeight));
-      observer.observe(panel);
-      onCleanup(() => observer.disconnect());
-    }
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => setHeight(panel.offsetHeight));
+    observer?.observe(panel);
 
     const onPointerDown = (event: MouseEvent): void => {
       if (!panel.contains(event.target as Node)) props.onClose();
@@ -58,10 +55,11 @@ export function Popover(props: PopoverProps): JSX.Element {
     };
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
-    onCleanup(() => {
+    return () => {
+      observer?.disconnect();
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
-    });
+    };
   });
 
   const left = (): number => Math.max(MARGIN, Math.min(props.at.x, window.innerWidth - props.width - MARGIN));
