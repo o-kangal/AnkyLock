@@ -60,6 +60,7 @@ export function shortcutGuide(platform: Platform, apple: boolean): readonly Guid
         { action: 'guide.toggleComment', keys: ['Mod+/'] },
         { action: 'guide.indent', keys: ['Tab'] },
         { action: 'guide.outdent', keys: ['Shift+Tab'] },
+        { action: 'guide.toggleTask', keys: ['Mod+Enter'] },
       ],
     },
     {

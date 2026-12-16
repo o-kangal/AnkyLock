@@ -10,6 +10,7 @@ import type { ThemeId } from '../extensions/themes.js';
 import { noteLanguage } from '../extensions/language.js';
 import { links, type LinkOptions } from '../extensions/links.js';
 import { markdownListener } from '../extensions/markdown/language.js';
+import { markdownLists } from '../extensions/markdown/lists.js';
 import { markdownPreview } from '../extensions/markdown/preview.js';
 import { noteSearch, type SearchLabels } from '../extensions/search.js';
 import { titleListener } from '../extensions/title.js';
@@ -103,6 +104,7 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
                 wrap.of(wordWrap(props.wordWrap ?? false)),
                 find.of(noteSearch(props.searchLabels)),
                 previewSlot.of(markdownPreview(props.preview ?? false)),
+                markdownLists,
                 yjsBinding(doc),
                 noteLanguage(doc),
                 // Reconfiguring rebuilds the plugin, which reports the title again from inside an effect.

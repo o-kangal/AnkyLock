@@ -149,6 +149,7 @@ export const en = {
   'guide.tabs': 'Tabs',
   'guide.title': 'Keyboard shortcuts',
   'guide.toggleComment': 'Comment or uncomment',
+  'guide.toggleTask': 'Tick or untick a to-do',
   'guide.undo': 'Undo',
   'guide.wordWrap': 'Word wrap',
   'import.binary': 'not a text file',

@@ -3,6 +3,7 @@ import type { EditorState, Extension, Range } from '@codemirror/state';
 import { Decoration, ViewPlugin, WidgetType, type DecorationSet, type EditorView, type ViewUpdate } from '@codemirror/view';
 import type { SyntaxNode, SyntaxNodeRef } from '@lezer/common';
 import { isMarkdown } from './language.js';
+import { taskBoxes, toggleTasks } from './lists.js';
 
 class BulletWidget extends WidgetType {
   override eq(): boolean {
@@ -16,6 +17,45 @@ class BulletWidget extends WidgetType {
   }
 }
 
+/**
+ * The box of a to-do item. A click or tap toggles it without moving the cursor there, so the line
+ * stays in preview; the keyboard uses Mod+Enter on the line. Read-only notes show it disabled.
+ */
+class TaskBoxWidget extends WidgetType {
+  constructor(
+    readonly checked: boolean,
+    readonly label: string,
+    readonly readOnly: boolean,
+  ) {
+    super();
+  }
+  override eq(other: TaskBoxWidget): boolean {
+    return other.checked === this.checked && other.label === this.label && other.readOnly === this.readOnly;
+  }
+  toDOM(view: EditorView): HTMLElement {
+    const box = document.createElement('span');
+    box.className = 'cm-md-task';
+    box.setAttribute('role', 'checkbox');
+    box.setAttribute('aria-checked', String(this.checked));
+    box.setAttribute('aria-label', this.label);
+    if (this.readOnly) box.setAttribute('aria-disabled', 'true');
+    box.textContent = this.checked ? '✓' : '';
+    // Keeps the cursor (and the browser's caret) where it is.
+    box.addEventListener('mousedown', (event) => event.preventDefault());
+    box.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (view.state.readOnly) return;
+      const pos = view.posAtDOM(box);
+      const [first] = taskBoxes(view.state, pos, pos);
+      if (first) view.dispatch(toggleTasks(view.state, [first]));
+    });
+    return box;
+  }
+}
+
+/** An item's text for its box's label, without the most common inline marks. */
+const plainLabel = (text: string): string => text.replace(/[*_~`]/g, '').trim();
+
 const hidden = Decoration.replace({});
 const bullet = Decoration.replace({ widget: new BulletWidget() });
 const mark = (className: string): Decoration => Decoration.mark({ class: className });
@@ -23,6 +63,7 @@ const line = (className: string): Decoration => Decoration.line({ class: classNa
 const linkText = mark('cm-link');
 const imageText = mark('cm-md-image');
 const inlineCode = mark('cm-md-code');
+const doneItem = mark('cm-md-done');
 const quoteLine = line('cm-md-quote');
 const codeLine = line('cm-md-codeblock');
 const ruleLine = line('cm-md-hr');
@@ -141,8 +182,28 @@ function previewDecorations(view: EditorView): DecorationSet {
           hideWithSpace(node);
           return;
         case 'ListMark':
-          if (node.node.parent?.parent?.name === 'BulletList' && !isSource(node.from)) decorations.push(bullet.range(node.from, node.to));
+          // A to-do item shows only its box (see TaskMarker).
+          if (node.node.parent?.parent?.name === 'BulletList' && !node.node.parent.getChild('Task') && !isSource(node.from)) {
+            decorations.push(bullet.range(node.from, node.to));
+          }
           return;
+        case 'TaskMarker': {
+          const task = node.node.parent;
+          const item = task?.parent;
+          if (!task || !item) return;
+          const checked = state.sliceDoc(node.from + 1, node.from + 2).toLowerCase() === 'x';
+          // The strike starts at the text, not at the space after the box.
+          let textFrom = node.to;
+          while (textFrom < task.to && /\s/.test(state.sliceDoc(textFrom, textFrom + 1))) textFrom++;
+          if (checked && textFrom < task.to) decorations.push(doneItem.range(textFrom, task.to));
+          if (isSource(node.from)) return;
+          const listMark = item.parent?.name === 'BulletList' ? item.getChild('ListMark') : null;
+          const label = plainLabel(state.sliceDoc(node.to, doc.lineAt(node.from).to));
+          decorations.push(
+            Decoration.replace({ widget: new TaskBoxWidget(checked, label, state.readOnly) }).range(listMark?.from ?? node.from, node.to),
+          );
+          return;
+        }
         case 'HorizontalRule':
           if (!isSource(node.from)) {
             decorations.push(ruleLine.range(doc.lineAt(node.from).from));
@@ -180,6 +241,7 @@ const preview = ViewPlugin.fromClass(
         update.docChanged ||
         update.viewportChanged ||
         update.selectionSet ||
+        update.startState.readOnly !== update.state.readOnly ||
         syntaxTree(update.startState) !== syntaxTree(update.state)
       ) {
         this.decorations = previewDecorations(update.view);

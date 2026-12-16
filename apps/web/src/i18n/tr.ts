@@ -150,6 +150,7 @@ export const tr: Messages = {
   'guide.tabs': 'Sekmeler',
   'guide.title': 'Klavye kısayolları',
   'guide.toggleComment': 'Yorum satırı yap veya kaldır',
+  'guide.toggleTask': 'Yapılacak öğeyi işaretle veya kaldır',
   'guide.undo': 'Geri al',
   'guide.wordWrap': 'Kelime kaydırma',
   'import.binary': 'metin dosyası değil',

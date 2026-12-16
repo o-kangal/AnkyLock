@@ -1208,6 +1208,7 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 ```
 
 ### Task 17b: Clickable To-Do Lists and List Editing
+- **Status:** ✅ Completed (2026-12-16)
 - **Type:** Frontend/Editor
 - **Read-Only Context Files:** `packages/editor/src/extensions/markdown/`, `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/layout/screen.ts` (touch targets)
 - **Target Files (Create/Modify):**
