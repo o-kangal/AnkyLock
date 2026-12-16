@@ -5,7 +5,7 @@ import type { Platform } from '../keyboard/shortcuts.js';
 import { createNarrowScreen, ScreenContext } from '../layout/screen.js';
 import type { Runtime } from '../runtime/createRuntime.js';
 import { SaveFileContext, downloadFile, type SaveFile } from '../export/saveFile.js';
-import { applyColorScheme, createThemePreference, ThemeContext, type ThemePreference } from '../theme/colorScheme.js';
+import { applyTheme, createThemePreference, ThemeContext, type ThemePreference } from '../theme/colorScheme.js';
 import { loadAppFonts } from '../theme/fonts.js';
 import { createReducedMotion, LOGO_TRANSITION_MS } from './AnkyLogo.jsx';
 import { tokens } from './sidebar/styles.js';
@@ -39,7 +39,7 @@ export function AnkyLockApp(props: {
   const theme = untrack(() => props.theme) ?? createThemePreference();
   const saveFile = untrack(() => props.saveFile) ?? downloadFile;
   // The whole document follows, including the desktop title bar outside this tree.
-  createEffect(theme.scheme, (scheme) => applyColorScheme(scheme));
+  createEffect(theme.theme, (id) => applyTheme(id));
   // Screen readers, hyphenation and spell checking follow the UI language.
   createEffect(locale, (current) => document.documentElement.setAttribute('lang', current === 'tr' ? 'tr' : 'en'));
   // An unlock plays on the vault picker's logo before the workspace replaces it. Locking shows

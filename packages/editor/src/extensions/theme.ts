@@ -15,78 +15,7 @@ import {
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { indentation } from './indentation.js';
-
-export type ColorScheme = 'light' | 'dark';
-
-interface Palette {
-  readonly background: string;
-  readonly foreground: string;
-  readonly gutterBackground: string;
-  readonly gutterForeground: string;
-  /**
-   * Translucent: the active line's band sits above the selection layer, so an opaque color would
-   * hide a selection within that line.
-   */
-  readonly activeLine: string;
-  readonly selection: string;
-  readonly cursor: string;
-  readonly link: string;
-  readonly tooltipBackground: string;
-  readonly tooltipBorder: string;
-  readonly searchMatch: string;
-  readonly searchMatchSelected: string;
-}
-
-/** Token colors for syntax highlighting. */
-interface SyntaxPalette {
-  readonly keyword: string;
-  readonly control: string;
-  readonly string: string;
-  readonly comment: string;
-  readonly number: string;
-  readonly function: string;
-  readonly type: string;
-  readonly variable: string;
-  readonly regexp: string;
-  readonly tag: string;
-  readonly attribute: string;
-  readonly heading: string;
-  readonly invalid: string;
-}
-
-// VS Code's Light+ and Dark+ token colors, which most developers read without thinking.
-const SYNTAX: Record<ColorScheme, SyntaxPalette> = {
-  light: {
-    keyword: '#0000ff',
-    control: '#af00db',
-    string: '#a31515',
-    comment: '#008000',
-    number: '#098658',
-    function: '#795e26',
-    type: '#267f99',
-    variable: '#001080',
-    regexp: '#811f3f',
-    tag: '#800000',
-    attribute: '#e50000',
-    heading: '#800000',
-    invalid: '#cd3131',
-  },
-  dark: {
-    keyword: '#569cd6',
-    control: '#c586c0',
-    string: '#ce9178',
-    comment: '#6a9955',
-    number: '#b5cea8',
-    function: '#dcdcaa',
-    type: '#4ec9b0',
-    variable: '#9cdcfe',
-    regexp: '#d16969',
-    tag: '#569cd6',
-    attribute: '#9cdcfe',
-    heading: '#569cd6',
-    invalid: '#f44747',
-  },
-};
+import { EDITOR_THEMES, type SyntaxPalette, type ThemeId } from './themes.js';
 
 function highlightStyle(c: SyntaxPalette): HighlightStyle {
   return HighlightStyle.define([
@@ -112,43 +41,16 @@ function highlightStyle(c: SyntaxPalette): HighlightStyle {
   ]);
 }
 
-// Defined once: every definition mints new CSS classes.
-const HIGHLIGHTING: Record<ColorScheme, Extension> = {
-  light: syntaxHighlighting(highlightStyle(SYNTAX.light)),
-  dark: syntaxHighlighting(highlightStyle(SYNTAX.dark)),
-};
-
-// Minimal Notepad++-like palettes: plain background, muted gutter, soft active-line band.
-const PALETTES: Record<ColorScheme, Palette> = {
-  light: {
-    background: '#ffffff',
-    foreground: '#1f1f1f',
-    gutterBackground: '#f3f3f3',
-    gutterForeground: '#8a8a8a',
-    activeLine: 'rgba(0, 110, 220, 0.09)',
-    selection: '#c0d8f5',
-    cursor: '#1f1f1f',
-    link: '#0067c0',
-    tooltipBackground: '#f3f3f3',
-    tooltipBorder: '#c8c8c8',
-    searchMatch: '#f8e08e',
-    searchMatchSelected: '#f5b867',
-  },
-  dark: {
-    background: '#1e1e1e',
-    foreground: '#d4d4d4',
-    gutterBackground: '#252526',
-    gutterForeground: '#6e7681',
-    activeLine: 'rgba(255, 255, 255, 0.055)',
-    selection: '#264f78',
-    cursor: '#aeafad',
-    link: '#4fa3ff',
-    tooltipBackground: '#252526',
-    tooltipBorder: '#454545',
-    searchMatch: '#623315',
-    searchMatchSelected: '#9e6a03',
-  },
-};
+// Each theme's highlighting is defined once, on first use: every definition mints new CSS classes.
+const highlighting = new Map<ThemeId, Extension>();
+function highlightingFor(id: ThemeId): Extension {
+  let extension = highlighting.get(id);
+  if (!extension) {
+    extension = syntaxHighlighting(highlightStyle(EDITOR_THEMES[id].syntax));
+    highlighting.set(id, extension);
+  }
+  return extension;
+}
 
 /** Left padding of every line; wrapped rows of indented lines build on it (see `wordWrap`). */
 export const LINE_PADDING_LEFT = '8px';
@@ -159,12 +61,13 @@ const FONT_STACK =
 const UI_FONT_STACK = '"Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif';
 
 /**
- * Scoped CodeMirror theme (no global CSS): colors, syntax colors, monospace font and line
- * padding. Narrow screens pass 16 px: iOS zooms into any focused text smaller than that.
+ * Scoped CodeMirror theme (no global CSS): one of `EDITOR_THEMES`' colors and syntax colors,
+ * monospace font and line padding. Narrow screens pass 16 px: iOS zooms into any focused text
+ * smaller than that.
  */
-export function editorTheme(scheme: ColorScheme, fontSizePx = 14): Extension {
-  const p = PALETTES[scheme];
-  return [HIGHLIGHTING[scheme], EditorView.theme(
+export function editorTheme(id: ThemeId, fontSizePx = 14): Extension {
+  const { palette: p, scheme } = EDITOR_THEMES[id];
+  return [highlightingFor(id), EditorView.theme(
     {
       '&': { height: '100%', color: p.foreground, backgroundColor: p.background, fontSize: `${fontSizePx}px` },
       '&.cm-focused': { outline: 'none' },

@@ -8,7 +8,7 @@ const color = (name: keyof ThemeColors): string => `var(${colorVar(name)})`;
 
 /**
  * Shared design tokens; components use inline styles only (no global CSS). Colors resolve to the
- * active theme's custom properties (see `applyColorScheme`).
+ * active theme's custom properties (see `applyTheme`).
  */
 export const tokens = {
   rowHeight: 28,

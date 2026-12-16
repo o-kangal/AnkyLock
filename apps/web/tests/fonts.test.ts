@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tokens } from '../src/components/sidebar/styles.js';
-import { applyColorScheme } from '../src/theme/colorScheme.js';
+import { applyTheme } from '../src/theme/colorScheme.js';
 import { APP_FONT_FACES, BRAND_FAMILY, MONO_FAMILY, UI_FAMILY, UI_WEIGHT_VAR, loadAppFonts } from '../src/theme/fonts.js';
 
 /** Whether a CSS `unicode-range` list covers a character. */
@@ -52,9 +52,9 @@ describe('app fonts', () => {
     expect(tokens.font).toContain(`var(${UI_WEIGHT_VAR}, 500)`);
     expect(tokens.brandFamily).toMatch(new RegExp(`^"${BRAND_FAMILY}".*sans-serif$`));
     const root = document.createElement('div');
-    applyColorScheme('dark', root);
+    applyTheme('nord', root);
     expect(root.style.getPropertyValue(UI_WEIGHT_VAR)).toBe('450');
-    applyColorScheme('light', root);
+    applyTheme('catppuccin-latte', root);
     expect(root.style.getPropertyValue(UI_WEIGHT_VAR)).toBe('500');
   });
 });

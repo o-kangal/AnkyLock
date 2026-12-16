@@ -1153,6 +1153,7 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 ```
 
 ### Task 16b: Editor and App Color Themes
+- **Status:** ✅ Completed (2026-12-16)
 - **Type:** Frontend/UI
 - **Read-Only Context Files:** `apps/web/src/theme/{colorScheme,fonts}.ts`, `packages/editor/src/extensions/theme.ts`, `apps/web/src/preferences/devicePreferences.ts`, `apps/web/src/main.tsx`, `apps/desktop/src/index.tsx`, `apps/web/src/components/{SyncStatusBar,VaultSettings,ThemeIcon}.tsx`, `THIRD_PARTY_NOTICES.md`
 - **Target Files (Create/Modify):**
@@ -1186,6 +1187,7 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 - **Windows and macOS releases:** signed MSI/NSIS for Windows (system rounded corners, see 12l) and a signed, notarized DMG for macOS (transparent rounded window), both with the updater.
 - **Flatpak** on Flathub.
 - **Donation button** on the site and in the app.
+- **Plain text editor (planned for 0.2.8):** open a text file from the file manager (AnkyLock as the default app for `.md`, `.js` and the like) in a vault-less editor window, edit it and save it back with Ctrl+S, with no vault, sync or backup involved. Undecided: a mode inside AnkyLock built as a self-contained module (separate entry and window, no vault/crypto imports), or a separate app in this monorepo ("AnkyText"; check the name first). "Save to vault" is not needed: dropping the file on AnkyLock already imports it.
 - **Change a vault's passphrase (re-key):** re-encrypt the vault under a new key, which also raises vaults created before Task 13b from 100,000 to 600,000 PBKDF2 iterations; other devices then open the vault again with the new passphrase.
 
 ---

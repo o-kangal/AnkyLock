@@ -51,7 +51,17 @@ function mount(runtime: Runtime, wrapOn = false): HTMLElement {
       <SyncStatusBar
         runtime={runtime}
         wordWrap={{ on, toggle: () => setOn(!on()), shortcut: 'Alt+Z' }}
-        theme={{ choice: () => 'dark', scheme: () => 'dark', choose: () => undefined, cycle: () => undefined }}
+        theme={{
+          choice: () => 'dark',
+          scheme: () => 'dark',
+          lightTheme: () => 'default-light',
+          darkTheme: () => 'default-dark',
+          theme: () => 'default-dark',
+          choose: () => undefined,
+          cycle: () => undefined,
+          chooseLight: () => undefined,
+          chooseDark: () => undefined,
+        }}
       />
     ),
     root,

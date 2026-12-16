@@ -5,7 +5,8 @@ import { createEffect, Show, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type * as Y from 'yjs';
 import { TRASHED_READ_ONLY_MESSAGE } from '@ankylock/core';
-import { editorBasics, editorTheme, type ColorScheme } from '../extensions/theme.js';
+import { editorBasics, editorTheme } from '../extensions/theme.js';
+import type { ThemeId } from '../extensions/themes.js';
 import { noteLanguage } from '../extensions/language.js';
 import { links, type LinkOptions } from '../extensions/links.js';
 import { noteSearch, type SearchLabels } from '../extensions/search.js';
@@ -22,7 +23,8 @@ export interface CodeMirrorViewProps {
   readonly readOnly?: boolean;
   /** Shown above a read-only note, in the app's language (default: the English message). */
   readonly readOnlyNotice?: string;
-  readonly colorScheme: ColorScheme;
+  /** One of `EDITOR_THEMES`; changing it restyles the open view in place. */
+  readonly theme: ThemeId;
   /** The note's name, or else its BR-NOTE-03 title from line 1; null when both are empty. */
   readonly onTitleChange?: (title: string | null) => void;
   /** Focus the editor when it mounts, so a new or opened note accepts typing immediately. */
@@ -89,7 +91,7 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
               doc: noteText(doc).toString(),
               extensions: [
                 editorBasics,
-                theme.of(editorTheme(props.colorScheme, props.fontSize)),
+                theme.of(editorTheme(props.theme, props.fontSize)),
                 readOnly.of(readOnlyExtension(props.readOnly ?? false)),
                 wrap.of(wordWrap(props.wordWrap ?? false)),
                 find.of(noteSearch(props.searchLabels)),
@@ -114,7 +116,7 @@ export function CodeMirrorView(props: CodeMirrorViewProps): JSX.Element {
 
   // A new view starts with the current settings, so these only follow later changes.
   createEffect(
-    () => editorTheme(props.colorScheme, props.fontSize),
+    () => editorTheme(props.theme, props.fontSize),
     (extension) => view?.dispatch({ effects: theme.reconfigure(extension) }),
     { defer: true },
   );

@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { THEME_COLORS } from '../../web/src/theme/colorScheme.js';
+import { APP_COLORS } from '../../web/src/theme/appColors.js';
+
+// The site uses the app's default themes.
+const THEME_COLORS = { light: APP_COLORS['default-light'], dark: APP_COLORS['default-dark'] };
 
 // Tests run from the package folder.
 const css = readFileSync(join(process.cwd(), 'src/styles/site.css'), 'utf8');

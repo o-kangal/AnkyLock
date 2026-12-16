@@ -40,6 +40,25 @@ const ofl = existsSync(join(fontDir, 'LICENSE'))
   ? readFileSync(join(fontDir, 'LICENSE'), 'utf8').replace(/^Copyright[^\n]*\n+/i, '').trim()
   : '';
 
+// Editor and app color themes (packages/editor themes.ts): only their colors are used, under MIT.
+const MIT = `Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
+
 const escape = (text) => text.replaceAll('|', '\\|');
 const out = [
   '# Third-Party Notices',
@@ -62,6 +81,21 @@ const out = [
   '',
   '```text',
   ofl,
+  '```',
+  '',
+  '### Color themes',
+  '',
+  'The editor and app color themes take their colors from these projects, each under the MIT License:',
+  '',
+  '- GitHub Light and GitHub Dark: Copyright (c) 2020 Primer (https://github.com/primer/github-vscode-theme)',
+  '- Solarized Light and Solarized Dark: Copyright (c) 2011 Ethan Schoonover (https://github.com/altercation/solarized)',
+  '- Catppuccin Latte and Catppuccin Mocha: Copyright (c) 2021 Catppuccin (https://github.com/catppuccin/palette)',
+  '- Dracula: Copyright (c) 2016 Dracula Theme (https://github.com/dracula/visual-studio-code)',
+  '- One Dark: Copyright (c) 2016 GitHub Inc. (https://github.com/atom/one-dark-syntax)',
+  '- Nord: Copyright (c) 2016-present Sven Greb (https://github.com/nordtheme/visual-studio-code)',
+  '',
+  '```text',
+  MIT,
   '```',
   '',
   '## Rust crates (desktop host and relay)',

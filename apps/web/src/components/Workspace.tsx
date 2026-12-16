@@ -362,7 +362,7 @@ export function Workspace(props: {
                     active={true}
                     autoFocus={true}
                     readOnly={store.state.notes[open().id]?.deletedAt != null}
-                    colorScheme={theme.scheme()}
+                    theme={theme.theme()}
                     wordWrap={wrap.wordWrap()}
                     fontSize={narrow() ? 16 : 14}
                     readOnlyNotice={t('editor.readOnly')}
