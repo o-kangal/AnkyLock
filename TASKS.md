@@ -1264,6 +1264,23 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
 ```
 
+### Task 17e: Shortcut Guide Filter and Collapsible Groups
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/UI
+- **Read-Only Context Files:** `apps/web/src/keyboard/{shortcutGuide,shortcuts}.ts`, `apps/web/src/layout/screen.ts`, `apps/web/src/components/sidebar/styles.ts`
+- **Target Files (Create/Modify):**
+  - `apps/web/src/components/ShortcutGuide.tsx`
+  - `apps/web/src/i18n/{en,tr}.ts`
+  - `apps/web/tests/shortcutGuide.test.tsx`
+- **Step-by-Step Instructions:**
+  1. The guide (F1) has grown to six groups and close to forty shortcuts. Each group becomes a collapsible section whose heading is a button (`aria-expanded`, `aria-controls`); all start collapsed when the guide opens (user, 2026-12-16).
+  2. A filter field at the top, focused when the guide opens, matches group names (showing the whole group), action names in the app's language and the keys as printed (`Ctrl+B`, `⌘B`), ignoring case and spaces, with Turkish dotless and dotted i treated alike. While it has text, groups with matches show expanded with only the matching rows, others are hidden, and "No shortcuts match" shows when nothing does; clearing it restores the groups as the user left them.
+  3. Escape still closes the guide; on narrow screens the field and headings are touch-sized.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test
+```
+
 ---
 
 ## 0.3.1: Code Completion
@@ -1372,5 +1389,6 @@ Task 1 (Workspace & Config)
                                                                                                            └──► Task 17b (To-Do Lists)
                                                                                                                    └──► Task 17c (Insert Menu & Toolbar)
                                                                                                                            └──► Task 17d (Tables)
+                                                                                                                                   └──► Task 17e (Shortcut Guide Filter)
                                                                                                    └──► Task 18a (Completion in Code Notes, 0.3.1; after 17c)
 ``` 

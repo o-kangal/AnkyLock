@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { formatKeys, shortcutLabel, workspaceCommand } from '../src/keyboard/shortcuts.js';
 import { shortcutGuide } from '../src/keyboard/shortcutGuide.js';
 import { AnkyLockApp, createRuntime } from '../src/index.js';
+import { chooseLocale, resetLocaleForTests } from '../src/i18n/index.js';
 import { PASSPHRASE, TestVaults, localSealer, until } from './helpers.js';
 
 beforeAll(() => {
@@ -49,6 +50,7 @@ describe('shortcut keys', () => {
 describe('shortcut guide', () => {
   let dispose: (() => void) | undefined;
   afterEach(() => {
+    resetLocaleForTests(null);
     dispose?.();
     document.body.innerHTML = '';
   });
@@ -66,7 +68,15 @@ describe('shortcut guide', () => {
     const f1 = new KeyboardEvent('keydown', { key: 'F1', code: 'F1', bubbles: true, cancelable: true });
     window.dispatchEvent(f1);
     expect(f1.defaultPrevented).toBe(true);
-    expect(dialog()?.textContent).toContain('Comment or uncomment');
+    // Groups start collapsed: only their headings show, and the filter has the focus.
+    const headings = (): HTMLButtonElement[] => Array.from(dialog()?.querySelectorAll<HTMLButtonElement>('h3 button') ?? []);
+    expect(headings().map((h) => h.textContent)).toEqual(['▸Tabs5', '▸Find6', '▸Multiple cursors5', '▸Lines6', '▸Markdown notes10', '▸General5']);
+    expect(headings().every((h) => h.getAttribute('aria-expanded') === 'false')).toBe(true);
+    expect(dialog()?.querySelector('kbd')).toBeNull();
+    await until(() => document.activeElement?.getAttribute('aria-label') === 'Filter shortcuts', 'filter focus');
+
+    headings()[0]?.click();
+    expect(headings()[0]?.getAttribute('aria-expanded')).toBe('true');
     const kbds = Array.from(dialog()?.querySelectorAll('kbd') ?? [], (k) => k.textContent);
     expect(kbds.slice(0, 2)).toEqual(['Alt', 'N']);
 
@@ -75,6 +85,51 @@ describe('shortcut guide', () => {
 
     document.querySelector<HTMLButtonElement>('button[aria-label="Keyboard shortcuts (F1)"]')?.click();
     expect(dialog()).not.toBeNull();
+    await runtime.lock();
+  });
+
+  it('filters by action name and by keys, opening the groups with matches', async () => {
+    const runtime = createRuntime({ vaults: new TestVaults(), sealer: localSealer() });
+    const root = document.createElement('div');
+    document.body.append(root);
+    dispose = render(() => <AnkyLockApp runtime={runtime} platform="web" />, root);
+    await until(() => runtime.status() === 'uninitialized', 'vault list');
+    expect(await runtime.createVault('Personal', PASSPHRASE)).toBeNull();
+    await until(() => document.querySelector('button[aria-label="Keyboard shortcuts (F1)"]') !== null, 'status bar');
+    document.querySelector<HTMLButtonElement>('button[aria-label="Keyboard shortcuts (F1)"]')?.click();
+    const dialog = document.querySelector('[role="dialog"][aria-label="Keyboard shortcuts"]');
+    const filter = dialog?.querySelector<HTMLInputElement>('input[aria-label="Filter shortcuts"]');
+    if (!dialog || !filter) throw new Error('no guide');
+    const search = (text: string): void => {
+      filter.value = text;
+      filter.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    };
+    const visible = (): { groups: (string | null)[]; rows: string[] } => ({
+      groups: Array.from(dialog.querySelectorAll('h3 button'), (h) => h.textContent),
+      rows: Array.from(dialog.querySelectorAll('section div[id] > div > span:first-child'), (s) => s.textContent ?? ''),
+    });
+
+    // Opened by the user before filtering, and restored after.
+    dialog.querySelector<HTMLButtonElement>('h3 button')?.click();
+    search('BOLD');
+    expect(visible()).toEqual({ groups: ['▾Markdown notes1'], rows: ['Bold'] });
+    expect(dialog.querySelector('h3 button')?.getAttribute('aria-expanded')).toBe('true');
+    search('alt + n');
+    expect(visible().rows).toEqual(['New note']);
+    search('ctrlb');
+    expect(visible().rows).toEqual(['Bold']);
+    search('zzz');
+    expect(visible().groups).toEqual([]);
+    expect(dialog.textContent).toContain('No shortcuts match');
+    search('');
+    expect(Array.from(dialog.querySelectorAll('h3 button'), (h) => h.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false', 'false', 'false', 'false']);
+
+    // Turkish dotted and dotless i match either way.
+    chooseLocale('tr');
+    search('KALIN');
+    expect(visible().rows).toEqual(['Kalın']);
+    search('çoklu imleç');
+    expect(visible().groups).toEqual(['▾Çoklu imleç5']);
     await runtime.lock();
   });
 });
