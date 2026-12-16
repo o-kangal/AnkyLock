@@ -4,5 +4,5 @@
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web"
   },
-  "include": ["e2e", "browser", "build", "vitest.config.ts", "playwright.config.ts"]
+  "include": ["e2e", "browser", "build", "screenshots", "vitest.config.ts", "playwright.config.ts", "playwright.screenshots.config.ts"]
 }

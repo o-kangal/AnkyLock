@@ -5,7 +5,8 @@ import { linkTo, PAGE_LOCALES, pagePath, type PageId } from './pages.js';
 import { APP_URL, AUTHOR, AUTHOR_URL, COPYRIGHT_YEAR, REPO_URL, SITE_URL } from './site.js';
 
 /** Files Vite bundles, as root-relative URLs. */
-export type AssetPath = (file: 'styles' | 'script' | 'icon' | 'screenshot') => string;
+export type AssetName = 'styles' | 'script' | 'icon' | 'screenshot' | 'shotLight' | 'shotCode' | 'shotPhone';
+export type AssetPath = (file: AssetName) => string;
 
 export interface PageContext {
   readonly id: PageId;

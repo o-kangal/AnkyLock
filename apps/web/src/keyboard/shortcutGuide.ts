@@ -62,6 +62,21 @@ export function shortcutGuide(platform: Platform, apple: boolean): readonly Guid
       ],
     },
     {
+      title: 'guide.markdown',
+      entries: [
+        { action: 'guide.markdownPreview', keys: [shortcutKeys('toggle-preview', platform)] },
+        { action: 'guide.insertMenu', keys: ['/'] },
+        { action: 'guide.toggleTask', keys: ['Mod+Enter'] },
+        { action: 'guide.tableCell', keys: ['Tab', 'Shift+Tab'] },
+        { action: 'guide.tableRow', keys: ['Enter'] },
+        { action: 'editor.format.bold', keys: ['Mod+B'] },
+        { action: 'editor.format.italic', keys: ['Mod+I'] },
+        { action: 'editor.format.strikethrough', keys: ['Mod+Shift+X'] },
+        { action: 'editor.format.code', keys: ['Mod+E'] },
+        { action: 'guide.link', keys: ['Mod+K'] },
+      ],
+    },
+    {
       title: 'guide.general',
       entries: [
         { action: 'guide.undo', keys: ['Mod+Z'] },

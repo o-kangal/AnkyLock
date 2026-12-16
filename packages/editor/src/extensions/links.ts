@@ -1,3 +1,4 @@
+import { syntaxTree } from '@codemirror/language';
 import { StateEffect, StateField, type EditorState, type Extension } from '@codemirror/state';
 import {
   Decoration,
@@ -10,6 +11,8 @@ import {
   type Tooltip,
   type ViewUpdate,
 } from '@codemirror/view';
+import type { SyntaxNode } from '@lezer/common';
+import { isMarkdown } from './markdown/language.js';
 
 /** The key held to open a link: Ctrl, or ⌘ on Apple platforms. */
 export type LinkModifier = 'ctrl' | 'meta';
@@ -80,8 +83,23 @@ export function findLinks(text: string, offset = 0): LinkMatch[] {
   return links;
 }
 
+/** A Markdown `[text](url)` around `pos`, which opens its address from anywhere on it. */
+function markdownLinkAt(state: EditorState, pos: number): LinkMatch | null {
+  if (!isMarkdown(state)) return null;
+  for (let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos); node; node = node.parent) {
+    if (node.name !== 'Link') continue;
+    const address = node.getChild('URL');
+    // `[text](<url>)` keeps the brackets in the URL node.
+    const url = address ? toUrl(state.sliceDoc(address.from, address.to).replace(/^<(.*)>$/, '$1')) : null;
+    return url === null ? null : { from: node.from, to: node.to, url };
+  }
+  return null;
+}
+
 /** The link at `pos` (inclusive of both ends), looking only at that line. */
 export function linkAt(state: EditorState, pos: number): LinkMatch | null {
+  const markdown = markdownLinkAt(state, pos);
+  if (markdown) return markdown;
   const line = state.doc.lineAt(pos);
   return findLinks(line.text, line.from).find((link) => pos >= link.from && pos <= link.to) ?? null;
 }

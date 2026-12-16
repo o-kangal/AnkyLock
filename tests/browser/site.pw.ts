@@ -22,8 +22,12 @@ test.describe('under the site’s _headers', () => {
       expect(await cspViolations(page), path).toEqual([]);
     }
     await page.goto(SITE_ORIGIN + '/');
-    await page.locator('.screenshot').scrollIntoViewIfNeeded();
-    await expect.poll(() => page.locator('.screenshot').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1600);
+    // Every screenshot loads (lazily) under the CSP, at the size its attributes give.
+    for (const [index, width] of [1800, 1800, 1800, 780].entries()) {
+      const shot = page.locator('.screenshot').nth(index);
+      await shot.scrollIntoViewIfNeeded();
+      await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(width);
+    }
     expect(await cspViolations(page)).toEqual([]);
   });
 

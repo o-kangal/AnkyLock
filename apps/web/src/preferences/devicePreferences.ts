@@ -62,6 +62,29 @@ export function createWordWrapPreference(
   };
 }
 
+const PREVIEW_KEY = 'ankylock.markdownPreview';
+
+export interface PreviewPreference {
+  readonly on: Accessor<boolean>;
+  toggle(): void;
+}
+
+/**
+ * Live preview of Markdown notes: one choice for every Markdown note on this device, like word
+ * wrap. On until the user turns it off.
+ */
+export function createPreviewPreference(storage: PreferenceStorage | null = defaultStorage()): PreviewPreference {
+  const [on, setOn] = createSignal(readPreference(storage, PREVIEW_KEY) !== 'off');
+  return {
+    on,
+    toggle() {
+      const next = !on();
+      setOn(next);
+      writePreference(storage, PREVIEW_KEY, next ? 'on' : 'off');
+    },
+  };
+}
+
 const SORT_KEY = 'ankylock.sortOrder';
 const SORT_KEYS: readonly SortKey[] = ['modified', 'created', 'name'];
 

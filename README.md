@@ -2,9 +2,9 @@
 
 **A local-first, end-to-end encrypted scratchpad and notes app for developers.** Your notes are encrypted on your device with a key that only your passphrase can produce. Nobody else can read them: not Google, not a relay, not us.
 
-![AnkyLock in the dark theme](docs/screenshots/workspace-dark.png)
+![AnkyLock in the dark theme, with a Markdown note in preview](docs/screenshots/workspace-dark.png)
 
-> **Status:** early release (0.1). Use the web app at [app.ankylock.com](https://app.ankylock.com) or [download the Linux app](https://ankylock.com/download/); Windows and macOS builds come later. The plan lives in [`TASKS.md`](TASKS.md), the functional specification in [`SPEC.md`](SPEC.md).
+> **Status:** early release (0.3). Use the web app at [app.ankylock.com](https://app.ankylock.com) or [download the Linux app](https://ankylock.com/download/); Windows and macOS builds come later. The plan lives in [`TASKS.md`](TASKS.md), the functional specification in [`SPEC.md`](SPEC.md).
 
 ## What AnkyLock promises
 
@@ -21,10 +21,11 @@ What it does not promise: protection against malware on an unlocked device, or a
 - **Vaults:** keep notes apart in separate vaults, each with its own passphrase and key; one passphrase may open several. Vaults can be renamed, removed from a device or deleted everywhere, and removed even when their passphrase is forgotten.
 - **Notes and tabs:** a new tab is an instant scratchpad (`Untitled-1`, …) that saves as you type; line 1 becomes the title, or give a note a name of its own (`deploy.sh`), which also names its exported file. Notes are organized in folders (up to three levels) and categories, with All Notes, Archive and Trash, sorted by last change, creation or name. Trash empties itself after 28 days (configurable).
 - **Editor:** CodeMirror 6 in JetBrains Mono, with syntax highlighting for 140+ languages (picked from the note's name or a shebang, and available offline), find and replace (Ctrl+F), multiple cursors and column selection (Alt+drag), word wrap (Alt+Z), Tab and Shift+Tab indenting, and clickable links (Ctrl+click, ⌘+click on macOS). F1 lists every shortcut.
+- **Markdown notes:** a note named like `plan.md` shows as it reads while you edit it (Alt+P turns the preview off): headings, emphasis, links, quotes, code blocks, to-do lists you tick with a click or Ctrl+Enter, and tables you fill with Tab and Enter. Type `/` for a menu of elements, or use the toolbar and Ctrl+B, Ctrl+I, Ctrl+K and the like. The note stays plain Markdown text; HTML in it is never rendered and images are never loaded.
 - **Sync across devices:** sign in with Google and each vault is backed up, encrypted, to AnkyLock's private folder in your Google Drive (the `drive.appdata` scope: AnkyLock cannot see the rest of your Drive). Your other devices merge those backups within minutes. Edits made at the same time on two devices merge through the Yjs CRDT, so neither is lost.
 - **Instant sync (optional):** run your own relay and enter it in the desktop app; changes then reach your other devices immediately. See [Run your own relay](#run-your-own-relay).
-- **Your data, your control:** export anything, delete a vault from Google Drive, or delete all of AnkyLock's Drive data and revoke its access in one step.
-- **Comfort:** light, dark and system themes; English and Turkish; layouts for narrow screens and touch; an offline-capable web app (PWA) that offers to install itself on phones and tablets.
+- **Your data, your control:** import text files by dropping them on the window, export anything, delete a vault from Google Drive, or delete all of AnkyLock's Drive data and revoke its access in one step.
+- **Comfort:** light, dark and system modes with eleven color themes (GitHub, Solarized, Catppuccin, Dracula, One Dark, Nord and the defaults); English and Turkish; layouts for narrow screens and touch; an offline-capable web app (PWA) that offers to install itself on phones and tablets.
 
 <img src="docs/screenshots/unlock-light.png" alt="The vault picker in the light theme" width="480">
 

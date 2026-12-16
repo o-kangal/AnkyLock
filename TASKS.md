@@ -1181,14 +1181,156 @@ pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:chec
 
 ---
 
+## 0.3.0: Markdown Notes
+
+Markdown notes get a live preview that can be edited in place, like Obsidian's, and Notion-like ways to add elements. The note stays plain Markdown text in its Y.Doc: the preview is decorations over the editor, and every action (ticking a box, inserting a table) is an ordinary text edit, so CRDT merging, encryption and sync are untouched and no migration is needed. The extensions live in `packages/editor` and work on the editor's text alone, never on Yjs, the vault or the runtime, so a future vault-less text editor (see Later) can reuse them as they are. Labels come in as props, like `SearchLabels`. Decisions marked "Decide with the user" are asked at the start of the task that needs them.
+
+### Task 17a: Markdown Live Preview
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/Editor
+- **Read-Only Context Files:** `packages/editor/src/extensions/{language,links,search,wordWrap,theme,themes}.ts`, `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/preferences/devicePreferences.ts`, `apps/web/src/components/{Workspace,SyncStatusBar}.tsx`, `apps/web/src/keyboard/shortcutGuide.ts`
+- **Target Files (Create/Modify):**
+  - `packages/editor/src/extensions/markdown/` (live preview extension, its styles in the editor theme)
+  - `packages/editor/src/components/CodeMirrorView.tsx` (a `preview` prop, reconfigured without remounting)
+  - `apps/web/src/preferences/devicePreferences.ts`, `apps/web/src/components/Workspace.tsx` (toggle button and shortcut, shown for Markdown notes only)
+  - `apps/web/src/keyboard/shortcutGuide.ts`, `apps/web/src/i18n/{en,tr}.ts`
+  - `packages/editor/tests/`, `apps/web/tests/`
+- **Step-by-Step Instructions:**
+  1. Decide with the user: whether the preview state is remembered per note or once for all Markdown notes on this device, and which mode Markdown notes open in.
+  2. A note counts as Markdown when its detected language is Markdown (its `.md` name or content, as `noteLanguage` decides); other notes never show the toggle. Expose that from the editor state, not from the Y.Doc.
+  3. With preview on, lines away from the cursor and the selection hide their Markdown marks and show the result: headings at their sizes, bold, italic, strikethrough, inline code, fenced code blocks (still highlighted), block quotes, bullet and numbered lists, horizontal rules, and links (shown as their text, opened as today: `http(s)` only, with the modifier). The line with the cursor, or any line a selection touches, shows its raw text so it edits as source.
+  4. Build decorations from the incremental Lezer syntax tree (`@codemirror/lang-markdown` with GFM), for the visible ranges only, so long notes stay cheap. No HTML in a note is ever rendered: it stays text. Images are not loaded (a remote image would tell its server when the note is read); show the alt text or the address.
+  5. A toggle button for the active Markdown note and a shortcut, listed in the shortcut guide; toggling restyles the open editor without remounting it, and undo history and cursor survive. Preview off is today's plain editor.
+  6. Colors come from the active theme (headings, quotes, code), so every theme keeps working.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+### Task 17b: Clickable To-Do Lists and List Editing
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/Editor
+- **Read-Only Context Files:** `packages/editor/src/extensions/markdown/`, `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/layout/screen.ts` (touch targets)
+- **Target Files (Create/Modify):**
+  - `packages/editor/src/extensions/markdown/` (task list widgets, list keymap)
+  - `apps/web/src/keyboard/shortcutGuide.ts`, `apps/web/src/i18n/{en,tr}.ts`
+  - `packages/editor/tests/`, `apps/web/tests/`, `tests/` (e2e)
+- **Step-by-Step Instructions:**
+  1. In preview, `- [ ]` and `- [x]` items show a real checkbox (`role="checkbox"`, `aria-checked`, labelled by the item's text) that a click, a tap or the keyboard toggles; a done item is struck through and muted. Toggling rewrites only the box's character, as one undoable edit, so concurrent edits elsewhere in the note merge as usual.
+  2. Checkboxes are 40 px touch targets on narrow screens. Read-only notes (Trash) show the boxes but do not toggle them.
+  3. List editing in both modes: Enter in a list item continues the list (bullet, number incremented, or a new unchecked box); Enter on an empty item ends the list; Tab and Shift+Tab indent and outdent the item.
+  4. A shortcut toggles the box of the item at the cursor, also with preview off.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+### Task 17c: Insert Menu, Toolbar and Formatting Shortcuts
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/Editor
+- **Read-Only Context Files:** `packages/editor/src/extensions/markdown/`, `packages/editor/src/extensions/search.ts` (labels pattern), `apps/web/src/components/sidebar/ContextMenu.tsx` (menu keyboard handling), `apps/web/src/layout/screen.ts`
+- **Target Files (Create/Modify):**
+  - `packages/editor/src/extensions/markdown/` (slash menu, formatting commands)
+  - `apps/web/src/components/` (preview toolbar for Markdown notes), `apps/web/src/components/Workspace.tsx`
+  - `apps/web/src/keyboard/shortcutGuide.ts`, `apps/web/src/i18n/{en,tr}.ts`
+  - `packages/editor/tests/`, `apps/web/tests/`, `tests/` (e2e)
+- **Step-by-Step Instructions:**
+  1. Decide with the user: the menu's items and their order (proposed: to-do, bullet list, numbered list, heading 1 to 3, table, code block, quote, divider) and whether the toolbar shows only in preview.
+  2. Typing `/` at the start of a line (or after only whitespace) in a Markdown note opens a menu of elements; typing filters it, arrow keys and Enter choose, Escape closes it and keeps the typed text. The chosen element is inserted as Markdown with the cursor where typing continues. It is a listbox screen readers can follow.
+  3. A toolbar above the editor for Markdown notes offers the same elements, plus bold, italic, strikethrough, inline code and link for the selection; 40 px targets on narrow screens.
+  4. Formatting shortcuts (bold, italic, strikethrough, inline code, link) wrap or unwrap the selection; they do not clash with the app's existing shortcuts and are listed in the shortcut guide.
+  5. Every insertion is one undoable text edit.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+### Task 17d: Markdown Tables
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/Editor
+- **Read-Only Context Files:** `packages/editor/src/extensions/markdown/`, the GFM table grammar of `@lezer/markdown`
+- **Target Files (Create/Modify):**
+  - `packages/editor/src/extensions/markdown/` (table rendering, table commands)
+  - `apps/web/src/i18n/{en,tr}.ts`, the shortcut guide
+  - `packages/editor/tests/`, `apps/web/tests/`, `tests/` (e2e)
+- **Step-by-Step Instructions:**
+  1. In preview, a GFM table away from the cursor renders as a table with its column alignments; with the cursor inside, it shows as source, its columns padded to line up.
+  2. "Table" in the insert menu and the toolbar inserts a small table (header and two rows).
+  3. In a table, Tab and Shift+Tab move between cells, Enter in the last row adds a row, and commands add and remove rows and columns; each is one undoable edit that keeps the table valid Markdown.
+  4. Pipes inside cells stay escaped; a malformed table stays plain text rather than breaking the note.
+  5. If this task runs long, 0.3.0 may ship without it and tables come in 0.3.1; decide with the user when 17a to 17c are done.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+### Task 17e: Shortcut Guide Filter and Collapsible Groups
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Frontend/UI
+- **Read-Only Context Files:** `apps/web/src/keyboard/{shortcutGuide,shortcuts}.ts`, `apps/web/src/layout/screen.ts`, `apps/web/src/components/sidebar/styles.ts`
+- **Target Files (Create/Modify):**
+  - `apps/web/src/components/ShortcutGuide.tsx`
+  - `apps/web/src/i18n/{en,tr}.ts`
+  - `apps/web/tests/shortcutGuide.test.tsx`
+- **Step-by-Step Instructions:**
+  1. The guide (F1) has grown to six groups and close to forty shortcuts. Each group becomes a collapsible section whose heading is a button (`aria-expanded`, `aria-controls`); all start collapsed when the guide opens (user, 2026-12-16).
+  2. A filter field at the top, focused when the guide opens, matches group names (showing the whole group), action names in the app's language and the keys as printed (`Ctrl+B`, `⌘B`), ignoring case and spaces, with Turkish dotless and dotted i treated alike. While it has text, groups with matches show expanded with only the matching rows, others are hidden, and "No shortcuts match" shows when nothing does; clearing it restores the groups as the user left them.
+  3. Escape still closes the guide; on narrow screens the field and headings are touch-sized.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test
+```
+
+### Task 17f: Landing Site and Screenshots for 0.3.0
+- **Status:** ✅ Completed (2026-12-16)
+- **Type:** Site/Docs
+- **Read-Only Context Files:** `apps/site/src/content/home.ts`, `apps/site/vite.config.ts`, `tests/playwright.config.ts`, `tests/browser/{steps,import.pw}.ts`
+- **Target Files (Create/Modify):**
+  - `tests/screenshots/` and `tests/playwright.screenshots.config.ts` (a script that makes the screenshots), `package.json` and `tests/package.json` (`pnpm screenshots`)
+  - `docs/screenshots/` (the images), `README.md`
+  - `apps/site/src/content/home.ts`, `apps/site/src/i18n/{en,tr}.ts`, `apps/site/src/styles/site.css`, `apps/site/vite.config.ts` and the asset list it serves, `apps/site/tests/`
+- **Step-by-Step Instructions:**
+  1. The site's feature cards date from 0.2.0 and its one screenshot from Task 13c. Decisions (user, 2026-12-16): a new "Markdown notes" card (preview, to-dos, `/` menu and toolbar, tables); the editor card names the color themes; the export card covers import too.
+  2. `pnpm screenshots` drives the production web app with Playwright in Chromium: creates a vault, imports made-up demo notes (English, no real data) into folders, and writes the images to `docs/screenshots/`. Main image: a Markdown note in preview in the default dark theme. Gallery: the same note in a light theme, a code note in another color theme, and the narrow-screen (phone) layout.
+  3. The home page shows the main image under the features and the gallery below it, with alt text in both languages; images load lazily with their sizes set, under the site's CSP (no inline styles). README shows the new main image.
+- **Verification:**
+``` bash
+pnpm screenshots && pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+---
+
+## 0.3.1: Code Completion
+
+### Task 18a: Completion in Code Notes
+- **Type:** Frontend/Editor
+- **Read-Only Context Files:** `packages/editor/src/extensions/markdown/insert.ts` (the `/` menu's `autocompletion` setup), `packages/editor/src/extensions/{language,indentation}.ts`, `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/preferences/devicePreferences.ts`
+- **Target Files (Create/Modify):**
+  - `packages/editor/src/extensions/` (completion for code notes, one `autocompletion` setup shared with the `/` menu)
+  - `packages/editor/src/components/CodeMirrorView.tsx`, `apps/web/src/preferences/devicePreferences.ts`, `apps/web/src/components/` (the preference toggle)
+  - `apps/web/src/keyboard/shortcutGuide.ts`, `apps/web/src/i18n/{en,tr}.ts`
+  - `packages/editor/tests/`, `apps/web/tests/`, `tests/` (e2e)
+- **Step-by-Step Instructions:**
+  1. Decide with the user: whether suggestions open while typing or only on Ctrl+Space, the default (on or off), which key accepts a suggestion (Enter or Tab, keeping Tab's indentation and list behavior), and whether other languages get suggestions from the note's own words.
+  2. Code notes use the completions their CodeMirror language already ships (JavaScript/TypeScript keywords, snippets and names in the note; Python, CSS, HTML and SQL keywords, properties and tags). No language service, no type information, nothing from other files or packages.
+  3. A device preference turns completion in code notes on and off, like word wrap; Markdown notes keep the `/` menu whatever it says.
+  4. Every completion runs in the editor's state only: no network, nothing leaves the note.
+- **Verification:**
+``` bash
+pnpm -r run typecheck && pnpm -r run lint && pnpm -r run test && pnpm build:check
+```
+
+---
+
 ## Later (Not Planned Yet)
 
 - **Hosted relay** on `relay.ankylock.com` if traffic grows: containerized stateless relay (small non-root image, `/healthz`), configured through the environment, over `wss://` with TLS.
 - **Windows and macOS releases:** signed MSI/NSIS for Windows (system rounded corners, see 12l) and a signed, notarized DMG for macOS (transparent rounded window), both with the updater.
 - **Flatpak** on Flathub.
 - **Donation button** on the site and in the app.
-- **Plain text editor (planned for 0.2.8):** open a text file from the file manager (AnkyLock as the default app for `.md`, `.js` and the like) in a vault-less editor window, edit it and save it back with Ctrl+S, with no vault, sync or backup involved. Undecided: a mode inside AnkyLock built as a self-contained module (separate entry and window, no vault/crypto imports), or a separate app in this monorepo ("AnkyText"; check the name first). "Save to vault" is not needed: dropping the file on AnkyLock already imports it.
-- **Custom color themes (someday, after 0.2.8):** a panel to make one's own theme, starting from a copy of an existing one. Ask for 6 to 8 base colors (background, text, accent, keyword, string, comment, function, type) and derive the rest as the built-in themes do, with an Advanced section for every color; preview live; warn, without blocking, when text or muted text falls below WCAG AA. Stored on this device like the other theme preferences, with JSON export and import (optionally importing a VS Code theme JSON). Accept only `#rrggbb`, `#rrggbbaa` and `rgba(…)` values, since they end up in CodeMirror's generated CSS, and reuse one custom theme slot while previewing, since every highlight style definition mints new CSS classes.
+- **Plain text editor (later, not scheduled):** reuses the editor package as it is, including the 0.3.0 Markdown preview. Open a text file from the file manager (AnkyLock as the default app for `.md`, `.js` and the like) in a vault-less editor window, edit it and save it back with Ctrl+S, with no vault, sync or backup involved. Undecided: a mode inside AnkyLock built as a self-contained module (separate entry and window, no vault/crypto imports), or a separate app in this monorepo ("AnkyText"; check the name first). "Save to vault" is not needed: dropping the file on AnkyLock already imports it.
+- **Custom color themes (later, not scheduled):** a panel to make one's own theme, starting from a copy of an existing one. Ask for 6 to 8 base colors (background, text, accent, keyword, string, comment, function, type) and derive the rest as the built-in themes do, with an Advanced section for every color; preview live; warn, without blocking, when text or muted text falls below WCAG AA. Stored on this device like the other theme preferences, with JSON export and import (optionally importing a VS Code theme JSON). Accept only `#rrggbb`, `#rrggbbaa` and `rgba(…)` values, since they end up in CodeMirror's generated CSS, and reuse one custom theme slot while previewing, since every highlight style definition mints new CSS classes.
+- **Tables edited in place (later, not scheduled):** 17d shows a table's Markdown while the cursor is in it, as the rest of the preview does. Editing it as a table instead, as Obsidian does: the table stays drawn and each cell is edited where it is. Two ways were weighed (2026-12-16). (B) A focused cell becomes a plain input holding that cell's Markdown, each keystroke written back to the cell's range in the note; the input keeps IME, paste and mobile keyboards native. About twice 17d. (A) A small CodeMirror editor per cell, as Obsidian does; about three times 17d, with focus, selection, undo and shortcuts split between nested editors, so not chosen. Risks of (B): redrawing the table must not take the focus from the cell being typed in; an edit from another device can move the input's cursor; Ctrl+Z must go to the note's undo and come back to the right cell; pasted line breaks and pipes need converting; very large tables (over about 200 rows) stay Markdown; search does not reach into a drawn table; jsdom cannot test focus, so it needs Playwright, WebKit included (CI only on Linux). Reuses 17d's table model, alignment and row/column commands.
 - **Change a vault's passphrase (re-key):** re-encrypt the vault under a new key, which also raises vaults created before Task 13b from 100,000 to 600,000 PBKDF2 iterations; other devices then open the vault again with the new passphrase.
 
 ---
@@ -1260,4 +1402,11 @@ Task 1 (Workspace & Config)
                                                                                    └──► Task 15c (About AnkyLock)
                                                                                            ├──► Task 16a (Import Text Files, 0.2.7)
                                                                                            └──► Task 16b (Color Themes, 0.2.7)
+                                                                                                   └──► Task 17a (Markdown Live Preview, 0.3.0)
+                                                                                                           └──► Task 17b (To-Do Lists)
+                                                                                                                   └──► Task 17c (Insert Menu & Toolbar)
+                                                                                                                           └──► Task 17d (Tables)
+                                                                                                                                   └──► Task 17e (Shortcut Guide Filter)
+                                                                                                                                           └──► Task 17f (Landing Site for 0.3.0)
+                                                                                                   └──► Task 18a (Completion in Code Notes, 0.3.1; after 17c)
 ``` 

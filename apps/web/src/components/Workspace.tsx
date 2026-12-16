@@ -2,10 +2,10 @@ import { createEffect, createSignal, For, onSettled, Show, untrack } from 'solid
 import type { JSX } from '@solidjs/web';
 import type * as Y from 'yjs';
 import type { FolderId, NoteId } from '@ankylock/core';
-import { CodeMirrorView, type SearchLabels } from '@ankylock/editor';
+import { CodeMirrorView, type InsertLabels, type MarkdownAction, type SearchLabels } from '@ankylock/editor';
 import { linkModifier, shortcutLabel, workspaceCommand, type Platform } from '../keyboard/shortcuts.js';
 import { touchSized, useNarrowScreen } from '../layout/screen.js';
-import { createWordWrapPreference } from '../preferences/devicePreferences.js';
+import { createPreviewPreference, createWordWrapPreference } from '../preferences/devicePreferences.js';
 import type { Runtime } from '../runtime/createRuntime.js';
 import { useTheme } from '../theme/colorScheme.js';
 import type { ExportScope } from '../export/exportPlan.js';
@@ -26,6 +26,7 @@ import {
 import { ExportDialog } from './ExportDialog.jsx';
 import { ShortcutGuide } from './ShortcutGuide.jsx';
 import { AboutDialog } from './AboutDialog.jsx';
+import { MarkdownToolbar } from './MarkdownToolbar.jsx';
 import type { AboutInfo } from '../about/about.js';
 import { Sidebar } from './sidebar/Sidebar.jsx';
 import { SyncStatusBar } from './SyncStatusBar.jsx';
@@ -54,6 +55,22 @@ const searchLabels = (): SearchLabels => ({
   go: t('editor.search.go'),
 });
 
+/** The `/` menu's item names in the app's language (reads the locale signal). */
+const insertLabels = (): InsertLabels => ({
+  menu: t('editor.insert.menu'),
+  todo: t('editor.insert.todo'),
+  bullet: t('editor.insert.bullet'),
+  numbered: t('editor.insert.numbered'),
+  heading1: t('editor.insert.heading1'),
+  heading2: t('editor.insert.heading2'),
+  heading3: t('editor.insert.heading3'),
+  table: t('editor.insert.table'),
+  code: t('editor.insert.code'),
+  quote: t('editor.insert.quote'),
+  divider: t('editor.insert.divider'),
+  link: t('editor.insert.link'),
+});
+
 /**
  * Main layout: sidebar, tab bar and a single editor for the active tab. Background tabs keep
  * only their headless Y.Doc in the runtime; closing a tab closes its doc.
@@ -78,6 +95,18 @@ export function Workspace(props: {
   const store = untrack(() => props.runtime.store);
   const theme = useTheme();
   const wrap = createWordWrapPreference();
+  const preview = createPreviewPreference();
+  /** The open note is Markdown, as its editor reports it. */
+  const [markdown, setMarkdown] = createSignal(false);
+  /** The cursor is in a Markdown table, for the toolbar's row and column buttons. */
+  const [inTable, setInTable] = createSignal(false);
+  const markdownOpen = (): boolean => doc() !== null && markdown();
+  /** Runs toolbar actions in the mounted editor; null while none is mounted. */
+  let runAction: ((action: MarkdownAction) => void) | null = null;
+  const editable = (): boolean => {
+    const open = doc();
+    return open !== null && store.state.notes[open.id]?.deletedAt == null;
+  };
   const narrow = useNarrowScreen();
   /** On narrow screens the sidebar is a drawer over the editor. */
   const [drawer, setDrawer] = createSignal(false);
@@ -157,6 +186,7 @@ export function Workspace(props: {
       const command = workspaceCommand(event, props.platform);
       const { tabs, activeTabIndex } = store.state;
       if (command === 'toggle-wrap') wrap.toggle();
+      else if (command === 'toggle-preview' && markdownOpen()) preview.toggle();
       else if (command === 'shortcut-guide') setGuide(true);
       else if (command === 'filter-tree') {
         if (narrow()) setDrawer(true);
@@ -345,6 +375,9 @@ export function Workspace(props: {
               {...(narrow() ? { onOpenNavigation: () => setDrawer(true) } : {})}
               {...(narrow() && doc() ? { onSearch: () => setSearchRequests((n) => n + 1) } : {})}
             />
+            <Show when={markdownOpen() && editable()}>
+              <MarkdownToolbar compact={narrow()} inTable={inTable()} run={(action) => runAction?.(action)} />
+            </Show>
             <div ref={(el) => (editorArea = el)} style={{ flex: '1', 'min-height': '0' }}>
               <Show
                 when={doc()}
@@ -373,6 +406,11 @@ export function Workspace(props: {
                     }}
                     searchLabels={searchLabels()}
                     searchRequests={searchRequests()}
+                    preview={preview.on()}
+                    onMarkdownChange={setMarkdown}
+                    onTableChange={setInTable}
+                    insertLabels={insertLabels()}
+                    onActions={(run) => (runAction = run)}
                     onTitleChange={(title) => store.setTitle(open().id, title)}
                   />
                 )}
@@ -405,6 +443,9 @@ export function Workspace(props: {
         <SyncStatusBar
           runtime={props.runtime}
           wordWrap={{ on: wrap.wordWrap, toggle: () => wrap.toggle(), shortcut: shortcutLabel('toggle-wrap', props.platform) }}
+          {...(markdownOpen()
+            ? { preview: { on: preview.on, toggle: () => preview.toggle(), shortcut: shortcutLabel('toggle-preview', props.platform) } }
+            : {})}
           theme={theme}
           shortcuts={{ open: () => setGuide(true), shortcut: shortcutLabel('shortcut-guide', props.platform) }}
           {...(props.about ? { onAbout: () => setAboutOpen(true) } : {})}

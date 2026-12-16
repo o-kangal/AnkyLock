@@ -4,6 +4,7 @@ import { Compartment, type Extension } from '@codemirror/state';
 import { ViewPlugin, type EditorView, type ViewUpdate } from '@codemirror/view';
 import { META_FIELD, noteName } from '@ankylock/sync';
 import type * as Y from 'yjs';
+import { loadMarkdown } from './markdown/language.js';
 
 /** Line 1 may be a multi-megabyte single line; a file name or shebang is always shorter. */
 const LINE_ONE_SCAN_LIMIT = 256;
@@ -86,7 +87,7 @@ export function noteLanguage(doc: Y.Doc): Extension {
       current = found;
       // Views cannot be updated while they update; apply it once this update is over. A language
       // that fails to load leaves the note as plain text.
-      (found ? found.load() : Promise.resolve([]))
+      (found ? (found.name === 'Markdown' ? loadMarkdown() : found.load()) : Promise.resolve([]))
         .then((support) => {
           if (!destroyed && current === found) view.dispatch({ effects: slot.reconfigure(support) });
         })
