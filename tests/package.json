@@ -16,18 +16,18 @@
     "@ankylock/storage": "workspace:*",
     "@ankylock/sync": "workspace:*",
     "@ankylock/web": "workspace:*",
-    "@solidjs/web": "2.0.5",
-    "solid-js": "2.0.5",
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6",
     "yjs": "13.6.33"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.1",
     "@solidjs/vite-plugin": "3.0.1",
-    "@types/node": "26.6.11",
-    "fake-indexeddb": "6.2.8",
-    "jsdom": "31.0.1",
+    "@types/node": "26.6.12",
+    "fake-indexeddb": "6.2.9",
+    "jsdom": "31.3.0",
     "typescript": "6.0.3",
-    "vite": "8.4.1",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
